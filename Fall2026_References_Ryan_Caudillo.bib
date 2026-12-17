@@ -1,0 +1,1124 @@
+% Ryan Caudillo, Fall 2026 references (Shap AAA, SSL-HAN, XAI class, FCD review).
+% Import into Zotero: File > Import > this file. annote = note; keywords = tags.
+
+@inproceedings{jain2019attention,
+  title = {{Attention is not Explanation}},
+  author = {Jain, Sarthak and Wallace, Byron C.},
+  booktitle = {Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)},
+  pages = {3543--3556},
+  year = {2019},
+  doi = {10.18653/v1/N19-1357},
+  keywords = {Shap AAA, lit review},
+  annote = {Tests whether attention weights explain a prediction. Attention often disagrees with gradient-based importance, and very different attention can give the same prediction. Our project question comes from this paper: if raw attention is not a faithful explanation, can Shapley values make it one? Cited in attention_probe.py.}
+}
+
+@inproceedings{wiegreffe2019attention,
+  title = {{Attention is not not Explanation}},
+  author = {Wiegreffe, Sarah and Pinter, Yuval},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages = {11--20},
+  year = {2019},
+  doi = {10.18653/v1/D19-1002},
+  keywords = {Shap AAA, lit review},
+  annote = {Responds to Jain and Wallace: whether attention counts as an explanation depends on how explanation is defined. Proposes tests such as a uniform-weights baseline, which I can run as a control through the probe.}
+}
+
+@inproceedings{serrano2019attention,
+  title = {{Is Attention Interpretable?}},
+  author = {Serrano, Sofia and Smith, Noah A.},
+  booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages = {2931--2951},
+  year = {2019},
+  doi = {10.18653/v1/P19-1282},
+  keywords = {Shap AAA, lit review, baseline, from Dr. Nafea},
+  annote = {Zeroes out attention weights and checks whether the decision changes. Attention only loosely tracks importance; gradient-based rankings predict the effect of removal better. Its attention-times-gradient ranking is one of the baselines Dr. Nafea named. Used for the alpha=0 reweight in attention_probe.py.}
+}
+
+@inproceedings{liu2022rethinking,
+  title = {{Rethinking Attention-Model Explainability through Faithfulness Violation Test}},
+  author = {Liu, Yibing and Li, Haoliang and Guo, Yangyang and Kong, Chenqi and Li, Jing and Wang, Shiqi},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning (ICML)},
+  series = {PMLR},
+  volume = {162},
+  pages = {13807--13824},
+  year = {2022},
+  url = {https://proceedings.mlr.press/v162/liu22i.html},
+  keywords = {Shap AAA, lit review},
+  annote = {Faithfulness violation test for attention-based explanations. Part of my 12/7 literature review; cited in attention_probe.py.}
+}
+
+@inproceedings{zhang2024pasta,
+  title = {{Tell Your Model Where to Attend: Post-hoc Attention Steering for LLMs}},
+  author = {Zhang, Qingru and Singh, Chandan and Liu, Liyuan and Liu, Xiaodong and Yu, Bin and Gao, Jianfeng and Zhao, Tuo},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2024},
+  eprint = {2311.02262},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA, lit review, baseline, from Dr. Nafea},
+  annote = {PASTA steers an LLM at inference time by scaling down attention on unmarked text in a few selected heads. It edits attention on prompt sentences, which is how folktexts presents census features, so it is the closest existing method to ours and a planned baseline.}
+}
+
+@inproceedings{chrysostomou2021tasc,
+  title = {{Improving the Faithfulness of Attention-based Explanations with Task-specific Information for Text Classification}},
+  author = {Chrysostomou, George and Aletras, Nikolaos},
+  booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (ACL-IJCNLP)},
+  pages = {477--488},
+  year = {2021},
+  doi = {10.18653/v1/2021.acl-long.40},
+  keywords = {Shap AAA, lit review, baseline, from Dr. Nafea},
+  annote = {TaSc learns a task-specific scaling of attention to make explanations more faithful. A learned-scaling baseline Dr. Nafea named; our version sets the scaling from Shapley values instead.}
+}
+
+@inproceedings{jacovi2020faithful,
+  title = {{Towards Faithfully Interpretable NLP Systems: How Should We Define and Evaluate Faithfulness?}},
+  author = {Jacovi, Alon and Goldberg, Yoav},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages = {4198--4205},
+  year = {2020},
+  doi = {10.18653/v1/2020.acl-main.386},
+  keywords = {Shap AAA, lit review},
+  annote = {Defines faithfulness and how to evaluate it. Background for my 12/7 literature review.}
+}
+
+@inproceedings{zhao2023incorporating,
+  title = {{Incorporating Attribution Importance for Improving Faithfulness Metrics}},
+  author = {Zhao, Zhixue and Aletras, Nikolaos},
+  booktitle = {Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages = {4732--4745},
+  year = {2023},
+  doi = {10.18653/v1/2023.acl-long.261},
+  keywords = {Shap AAA, lit review},
+  annote = {Uses attribution importance to improve faithfulness metrics. Part of my 12/7 literature review.}
+}
+
+@inproceedings{nguyen2026grains,
+  title = {{GrAInS: Gradient-Based Attribution for Inference-Time Steering of LLMs and VLMs}},
+  author = {Nguyen, Duy and others},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages = {46523--46543},
+  year = {2026},
+  doi = {10.18653/v1/2026.acl-long.2159},
+  keywords = {Shap AAA, lit review},
+  annote = {Steers LLMs with gradient-based attributions but edits hidden states, not attention. The closest of the 9 papers in my literature review.}
+}
+
+@inproceedings{lundberg2017shap,
+  title = {{A Unified Approach to Interpreting Model Predictions}},
+  author = {Lundberg, Scott M. and Lee, Su-In},
+  booktitle = {Advances in Neural Information Processing Systems 30 (NIPS)},
+  pages = {4765--4774},
+  year = {2017},
+  keywords = {Shap AAA, XAI class, lit review, from Dr. Nafea},
+  annote = {SHAP gives each input feature a Shapley value for how much it moved a prediction. Shapley values are the weights we use to guide attention. Reviewed for the XAI class.}
+}
+
+@inproceedings{sundararajan2017axiomatic,
+  title = {{Axiomatic Attribution for Deep Networks}},
+  author = {Sundararajan, Mukund and Taly, Ankur and Yan, Qiqi},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series = {PMLR},
+  volume = {70},
+  pages = {3319--3328},
+  year = {2017},
+  url = {https://proceedings.mlr.press/v70/sundararajan17a.html},
+  keywords = {Shap AAA, XAI class, lit review, from Dr. Nafea},
+  annote = {Integrated Gradients adds up gradients along a path from a baseline to the real input. A gradient attribution method related to the gradient baselines in Shap AAA. Reviewed for the XAI class.}
+}
+
+@inproceedings{cruz2024folktexts,
+  title = {{Evaluating Language Models as Risk Scores}},
+  author = {Cruz, Andr{\'e} F. and Hardt, Moritz and Mendler-D{\"u}nner, Celestine},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS), Datasets and Benchmarks Track},
+  pages = {97378--97407},
+  year = {2024},
+  doi = {10.52202/079017-3089},
+  keywords = {Shap AAA, used in runs, from Dr. Nafea},
+  annote = {The folktexts benchmark: census rows turned into prompts, 17 LLMs scored on AUC, calibration and group calibration. I reproduced it on Gemma 2B within 0.02 AUC using its Table 1. The whole Shap AAA codebase builds on the folktexts library.}
+}
+
+@inproceedings{ding2021retiring,
+  title = {{Retiring Adult: New Datasets for Fair Machine Learning}},
+  author = {Ding, Frances and Hardt, Moritz and Miller, John and Schmidt, Ludwig},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS)},
+  pages = {6478--6490},
+  year = {2021},
+  keywords = {Shap AAA},
+  annote = {Introduces folktables, the ACS data and tasks under folktexts. Read to understand the tasks, features and sensitive attributes I benchmark.}
+}
+
+@inproceedings{liu2026faircccd,
+  title = {{Fair-CCD: Mitigating Bias in Large Language Models for Tabular Classification Through Context-Contrastive Decoding}},
+  author = {Liu, Donghan and Sun, Han and Wang, Zhaohui and Li, Qin and Zhang, Min},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages = {28561--28575},
+  year = {2026},
+  doi = {10.18653/v1/2026.acl-long.1317},
+  keywords = {Shap AAA},
+  annote = {Debiases LLM tabular classification at decoding time, with contrast weights set from attention share on sensitive vs. non-sensitive tokens. Close to our use of attention for fairness, but it changes decoding, not attention. Briefly read.}
+}
+
+@inproceedings{liu2024confronting,
+  title = {{Confronting LLMs with Traditional ML: Rethinking the Fairness of Large Language Models in Tabular Classifications}},
+  author = {Liu, Yanchen and others},
+  booktitle = {Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)},
+  pages = {3603--3620},
+  year = {2024},
+  eprint = {2310.14607},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Shows LLMs on tabular classification carry social biases. Listed in my 12/14 next steps.}
+}
+
+@inproceedings{hegselmann2023tabllm,
+  title = {{TabLLM: Few-shot Classification of Tabular Data with Large Language Models}},
+  author = {Hegselmann, Stefan and others},
+  booktitle = {Proceedings of the 26th International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  year = {2023},
+  keywords = {Shap AAA},
+  annote = {Few-shot tabular classification with LLMs. Came up in my 12/15 review of the codebase.}
+}
+
+@inproceedings{deiseroth2023atman,
+  title = {{AtMan: Understanding Transformer Predictions Through Memory Efficient Attention Manipulation}},
+  author = {Deiseroth, Bj{\"o}rn and others},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS)},
+  year = {2023},
+  eprint = {2301.08110},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Explains predictions by manipulating attention. Cited in attention_probe.py and my 12/15 review.}
+}
+
+@inproceedings{abnar2020quantifying,
+  title = {{Quantifying Attention Flow in Transformers}},
+  author = {Abnar, Samira and Zuidema, Willem},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages = {4190--4197},
+  year = {2020},
+  doi = {10.18653/v1/2020.acl-main.385},
+  keywords = {Shap AAA},
+  annote = {Attention rollout and attention flow. Cited in attention_probe.py.}
+}
+
+@inproceedings{kobayashi2020attention,
+  title = {{Attention is Not Only a Weight: Analyzing Transformers with Vector Norms}},
+  author = {Kobayashi, Goro and Kuribayashi, Tatsuki and Yokoi, Sho and Inui, Kentaro},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year = {2020},
+  eprint = {2004.10102},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Attention weights alone miss the value-vector norms. Cited in attention_probe.py and my 12/15 review.}
+}
+
+@inproceedings{ethayarajh2021attention,
+  title = {{Attention Flows are Shapley Value Explanations}},
+  author = {Ethayarajh, Kawin and Jurafsky, Dan},
+  booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 2: Short Papers)},
+  pages = {49--54},
+  year = {2021},
+  doi = {10.18653/v1/2021.acl-short.8},
+  keywords = {Shap AAA, close work, from Dr. Nafea},
+  annote = {The close work that helped me most: raw attention weights are not Shapley values, but attention flow is. Flow only matches Shapley for a total-flow payoff, so it can't give the accuracy and fairness values we steer with. Read in full.}
+}
+
+@inproceedings{azarkhalili2025generalized,
+  title = {{Generalized Attention Flow: Feature Attribution for Transformer Models via Maximum Flow}},
+  author = {Azarkhalili, Behrooz and Libbrecht, Maxwell},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2025},
+  keywords = {Shap AAA},
+  annote = {Feature attribution for transformers via maximum flow. Follow-up to attention flow; in my 12/11 plan and next steps.}
+}
+
+@inproceedings{geva2023dissecting,
+  title = {{Dissecting Recall of Factual Associations in Auto-Regressive Language Models}},
+  author = {Geva, Mor and Bastings, Jasmijn and Filippova, Katja and Globerson, Amir},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year = {2023},
+  eprint = {2304.14767},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Attention knockout. Came up in my 12/15 review.}
+}
+
+@misc{goldshmidt2024tokenshap,
+  title = {{TokenSHAP: Interpreting Large Language Models with Monte Carlo Shapley Value Estimation}},
+  author = {Goldshmidt, Roni and Horovicz, Miriam},
+  year = {2024},
+  eprint = {2407.10114},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Shapley values over prompt tokens. Came up in my 12/15 review.}
+}
+
+@inproceedings{cohenwang2024contextcite,
+  title = {{ContextCite: Attributing Model Generation to Context}},
+  author = {Cohen-Wang, Benjamin and Shah, Harshay and Georgiev, Kristian and Madry, Aleksander},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS)},
+  year = {2024},
+  eprint = {2409.00729},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Attributes a model's answer to parts of its context. Came up in my 12/15 review.}
+}
+
+@inproceedings{xiao2024attentionsinks,
+  title = {{Efficient Streaming Language Models with Attention Sinks}},
+  author = {Xiao, Guangxuan and Tian, Yuandong and Chen, Beidi and Han, Song and Lewis, Mike},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2024},
+  eprint = {2309.17453},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Attention sinks: early tokens soak up attention. Matters for how we measure attention share. 12/15 review.}
+}
+
+@inproceedings{gu2025attentionsink,
+  title = {{When Attention Sink Emerges in Language Models: An Empirical View}},
+  author = {Gu, Xiangming and others},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025},
+  eprint = {2410.10781},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {When attention sinks emerge. 12/15 review.}
+}
+
+@inproceedings{yu2024unveiling,
+  title = {{Unveiling and Harnessing Hidden Attention Sinks: Training-Free Attention Calibration for Enhancing Large Language Models}},
+  author = {Yu, Zhongzhi and others},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  year = {2024},
+  eprint = {2406.15765},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Hidden attention sinks and training-free attention calibration. 12/15 review.}
+}
+
+@inproceedings{hase2021ood,
+  title = {{The Out-of-Distribution Problem in Explainability and Search Methods for Feature Importance Explanations}},
+  author = {Hase, Peter and Xie, Harry and Bansal, Mohit},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS)},
+  year = {2021},
+  eprint = {2106.00786},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Masking inputs makes them out of distribution, which can mislead feature importance. Relevant to removing sentences by masking attention. 12/15 review.}
+}
+
+@misc{kramar2024atp,
+  title = {{AtP*: An Efficient and Scalable Method for Localizing LLM Behaviour to Components}},
+  author = {Kram{\'a}r, J{\'a}nos and Lieberum, Tom and Shah, Rohin and Nanda, Neel},
+  year = {2024},
+  eprint = {2403.00745},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Attribution patching to localize behavior to components cheaply. In my 12/16 notes and next steps.}
+}
+
+@inproceedings{jethani2022fastshap,
+  title = {{FastSHAP: Real-Time Shapley Value Estimation}},
+  author = {Jethani, Neil and Sudarshan, Mukund and Covert, Ian and Lee, Su-In and Ranganath, Rajesh},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2022},
+  eprint = {2107.07436},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Learns to estimate Shapley values in one pass. An option for cutting the 1,024 runs per record. 12/15 review.}
+}
+
+@article{castro2009polynomial,
+  title = {{Polynomial Calculation of the Shapley Value Based on Sampling}},
+  author = {Castro, Javier and G{\'o}mez, Daniel and Tejada, Juan},
+  journal = {Computers \& Operations Research},
+  volume = {36},
+  number = {5},
+  pages = {1726--1730},
+  year = {2009},
+  doi = {10.1016/j.cor.2008.04.004},
+  keywords = {Shap AAA},
+  annote = {Permutation sampling for Shapley values. The sampled estimate to compare against exact values. 12/15 review.}
+}
+
+@inproceedings{covert2023vitshapley,
+  title = {{Learning to Estimate Shapley Values with Vision Transformers}},
+  author = {Covert, Ian and Kim, Chanwoo and Lee, Su-In},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2023},
+  keywords = {Shap AAA, close work, from Dr. Nafea},
+  annote = {Trains a model to estimate Shapley values for vision transformers. One of Dr. Nafea's close works (via Yev, 12/9).}
+}
+
+@inproceedings{xu2025modelshapley,
+  title = {{Model Shapley: Find Your Ideal Parameter Player via One Gradient Backpropagation}},
+  author = {Xu, Chu and Jiang, Xinke and Qiu, Rihong and Gao, Jiaran and Zhao, Junfeng},
+  booktitle = {Advances in Neural Information Processing Systems 38 (NeurIPS)},
+  pages = {79240--79290},
+  year = {2025},
+  doi = {10.52202/085713-2393},
+  keywords = {Shap AAA, close work, from Dr. Nafea},
+  annote = {Shapley values for parameter importance from one gradient backpropagation. One of Dr. Nafea's close works (via Yev, 12/9).}
+}
+
+@article{graham2025shapinformed,
+  title = {{SHAP Informed Neural Network}},
+  author = {Graham, Jarrod and Sheng, Victor S.},
+  journal = {Mathematics},
+  volume = {13},
+  number = {5},
+  pages = {849},
+  year = {2025},
+  doi = {10.3390/math13050849},
+  keywords = {Shap AAA, close work, from Dr. Nafea},
+  annote = {Uses SHAP values to adjust the learning rate or first-layer gradients during training. One of Dr. Nafea's close works (via Yev, 12/9).}
+}
+
+@inproceedings{mehrabi2022attributing,
+  title = {{Attributing Fair Decisions with Attention Interventions}},
+  author = {Mehrabi, Ninareh and Gupta, Umang and Morstatter, Fred and Ver Steeg, Greg and Galstyan, Aram},
+  booktitle = {Proceedings of the 2nd Workshop on Trustworthy Natural Language Processing (TrustNLP)},
+  year = {2022},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {Turns down a feature's attention by its attribution to make decisions fairer. Closer to our idea than anything in my 9-paper review.}
+}
+
+@inproceedings{hardt2016equality,
+  title = {{Equality of Opportunity in Supervised Learning}},
+  author = {Hardt, Moritz and Price, Eric and Srebro, Nathan},
+  booktitle = {Advances in Neural Information Processing Systems 29 (NIPS)},
+  year = {2016},
+  keywords = {Shap AAA, used in runs, from Dr. Nafea},
+  annote = {Equal opportunity. Used in experiments/thresholds.py.}
+}
+
+@inproceedings{kallus2019xauc,
+  title = {{The Fairness of Risk Scores Beyond Classification: Bipartite Ranking and the xAUC Metric}},
+  author = {Kallus, Nathan and Zhou, Angela},
+  booktitle = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  year = {2019},
+  keywords = {Shap AAA, used in runs},
+  annote = {xAUC for risk scores across groups. We use a variant in our analyses.}
+}
+
+@inproceedings{kleinberg2017inherent,
+  title = {{Inherent Trade-Offs in the Fair Determination of Risk Scores}},
+  author = {Kleinberg, Jon and Mullainathan, Sendhil and Raghavan, Manish},
+  booktitle = {8th Innovations in Theoretical Computer Science Conference (ITCS)},
+  year = {2017},
+  eprint = {1609.05807},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Fairness conditions can't all hold at once. Behind the open question of which fairness rule the study targets.}
+}
+
+@inproceedings{kearns2018gerrymandering,
+  title = {{Preventing Fairness Gerrymandering: Auditing and Learning for Subgroup Fairness}},
+  author = {Kearns, Michael and Neel, Seth and Roth, Aaron and Wu, Zhiwei Steven},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  year = {2018},
+  keywords = {Shap AAA},
+  annote = {Fairness across many overlapping subgroups. In my 12/14 next steps.}
+}
+
+@inproceedings{kusner2017counterfactual,
+  title = {{Counterfactual Fairness}},
+  author = {Kusner, Matt J. and Loftus, Joshua and Russell, Chris and Silva, Ricardo},
+  booktitle = {Advances in Neural Information Processing Systems 30 (NIPS)},
+  year = {2017},
+  keywords = {Shap AAA, used in runs},
+  annote = {Counterfactual fairness. Behind the delete-race and counterfactual-race arms.}
+}
+
+@inproceedings{dwork2012awareness,
+  title = {{Fairness Through Awareness}},
+  author = {Dwork, Cynthia and Hardt, Moritz and Pitassi, Toniann and Reingold, Omer and Zemel, Richard},
+  booktitle = {Proceedings of the 3rd Innovations in Theoretical Computer Science Conference (ITCS)},
+  year = {2012},
+  keywords = {Shap AAA},
+  annote = {Individual fairness. In my 12/14 next steps.}
+}
+
+@inproceedings{hebertjohnson2018multicalibration,
+  title = {{Multicalibration: Calibration for the (Computationally-Identifiable) Masses}},
+  author = {H{\'e}bert-Johnson, Ursula and Kim, Michael P. and Reingold, Omer and Rothblum, Guy N.},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  year = {2018},
+  keywords = {Shap AAA},
+  annote = {Calibration across many subgroups. In my 12/14 next steps.}
+}
+
+@inproceedings{hooker2019roar,
+  title = {{A Benchmark for Interpretability Methods in Deep Neural Networks}},
+  author = {Hooker, Sara and Erhan, Dumitru and Kindermans, Pieter-Jan and Kim, Been},
+  booktitle = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  year = {2019},
+  keywords = {Shap AAA, used in runs},
+  annote = {ROAR. Our random-dimming baseline is in its spirit.}
+}
+
+@misc{ganguli2023moral,
+  title = {{The Capacity for Moral Self-Correction in Large Language Models}},
+  author = {Ganguli, Deep and others},
+  year = {2023},
+  eprint = {2302.07459},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA, used in runs},
+  annote = {Prompting a model to be fair. Behind the prompt-instruction arm in the queue.}
+}
+
+@article{schick2021selfdiagnosis,
+  title = {{Self-Diagnosis and Self-Debiasing: A Proposal for Reducing Corpus-Based Bias in NLP}},
+  author = {Schick, Timo and Udupa, Sahana and Sch{\"u}tze, Hinrich},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume = {9},
+  pages = {1408--1424},
+  year = {2021},
+  doi = {10.1162/tacl_a_00434},
+  keywords = {Shap AAA, used in runs},
+  annote = {Self-debiasing via prompt. Behind the prompt-instruction arm in the queue.}
+}
+
+@inproceedings{belrose2023leace,
+  title = {{LEACE: Perfect Linear Concept Erasure in Closed Form}},
+  author = {Belrose, Nora and Schneider-Joseph, David and Ravfogel, Shauli and Cotterell, Ryan and Raff, Edward and Biderman, Stella},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS)},
+  year = {2023},
+  keywords = {Shap AAA},
+  annote = {Linear concept erasure. In my 12/14 next steps as a comparison.}
+}
+
+@inproceedings{ravfogel2020inlp,
+  title = {{Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection}},
+  author = {Ravfogel, Shauli and Elazar, Yanai and Gonen, Hila and Twiton, Michael and Goldberg, Yoav},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2020},
+  doi = {10.18653/v1/2020.acl-main.647},
+  keywords = {Shap AAA},
+  annote = {INLP: remove a concept by projecting it out. In my 12/14 next steps.}
+}
+
+@inproceedings{zayed2024pruning,
+  title = {{Fairness-Aware Structured Pruning in Transformers}},
+  author = {Zayed, Abdelrahman and Mordido, Gon{\c{c}}alo and Shabanian, Samira and Baldini, Ioana and Chandar, Sarath},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2024},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {Fairness-aware pruning of attention heads. On Dr. Nafea's list of close attention-fairness work.}
+}
+
+@inproceedings{zayed2024eat,
+  title = {{Should We Attend More or Less? Modulating Attention for Fairness}},
+  author = {Zayed, Abdelrahman and others},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year = {2024},
+  eprint = {2305.13088},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {One attention temperature tuned for fairness (EAT). Close to graded scaling; 12/15 review.}
+}
+
+@inproceedings{dasu2026attentionpruning,
+  title = {{Attention Pruning: Automated Fairness Repair of Language Models via Surrogate Simulated Annealing}},
+  author = {Dasu, Vishnu Asutosh and Rashid, Md Rafi ur and Gupta, Vipul and Tizpaz-Niari, Saeid and Tan, Gang},
+  booktitle = {Proceedings of the IEEE/ACM 48th International Conference on Software Engineering (ICSE)},
+  year = {2026},
+  eprint = {2503.15815},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {Searches for attention heads to prune for fairness with simulated annealing. On Dr. Nafea's list.}
+}
+
+@inproceedings{li2025fairsteer,
+  title = {{FairSteer: Inference Time Debiasing for LLMs with Dynamic Activation Steering}},
+  author = {Li, Yichen and others},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2025},
+  year = {2025},
+  eprint = {2504.14492},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {Inference-time debiasing by steering activations. On Dr. Nafea's list; 12/15 review.}
+}
+
+@misc{yang2025biasahead,
+  title = {{Bias A-head? Analyzing Bias in Transformer-Based Language Model Attention Heads}},
+  author = {Yang, Yi and others},
+  year = {2025},
+  eprint = {2311.10395},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Finds attention heads that carry bias. 12/15 review.}
+}
+
+@inproceedings{attanasio2022ear,
+  title = {{Entropy-based Attention Regularization Frees Unintended Bias Mitigation from Lists}},
+  author = {Attanasio, Giuseppe and Nozza, Debora and Hovy, Dirk and Baralis, Elena},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2022},
+  pages = {1105--1119},
+  year = {2022},
+  doi = {10.18653/v1/2022.findings-acl.88},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {Entropy-based attention regularization for bias. On Dr. Nafea's list; 12/15 review.}
+}
+
+@inproceedings{cherepanova2025improving,
+  title = {{Improving LLM Group Fairness on Tabular Data via In-Context Learning}},
+  author = {Cherepanova, Valeriia and Lee, Chia-Jung and Akpinar, Nil-Jana and Fogliato, Riccardo and Bertran Lopez, Martin and Kearns, Michael and Zou, James},
+  booktitle = {Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)},
+  year = {2025},
+  eprint = {2412.04642},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {Improves LLM group fairness on tabular data with prompting and few-shot methods. On Dr. Nafea's list.}
+}
+
+@misc{xian2025blackbox,
+  title = {{Group Fairness Meets the Black Box: Enabling Fair Algorithms on Closed LLMs via Post-Processing}},
+  author = {Xian, Ruicheng and Wan, Yuxuan and others},
+  year = {2025},
+  eprint = {2508.11258},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA, from Dr. Nafea, check},
+  annote = {Group fairness for closed LLMs via post-processing. Matched to 'Xian et al., 2025' on Dr. Nafea's list by search; check it is the same paper.}
+}
+
+@inproceedings{kim2025klaad,
+  title = {{KLAAD: Refining Attention Mechanisms to Reduce Societal Bias in Generative Language Models}},
+  author = {Kim, Seorin and Lee, Dongyoung and Lee, Jaejin},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages = {15313--15334},
+  year = {2025},
+  doi = {10.18653/v1/2025.emnlp-main.774},
+  keywords = {Shap AAA, from Dr. Nafea},
+  annote = {Aligns attention between stereotypical and anti-stereotypical pairs to reduce bias. On Dr. Nafea's list (draft ref [41]).}
+}
+
+@article{lowy2022fermi,
+  title = {{A Stochastic Optimization Framework for Fair Risk Minimization}},
+  author = {Lowy, Andrew and Baharlouei, Sina and Pavan, Rakesh and Razaviyayn, Meisam and Beirami, Ahmad},
+  journal = {Transactions on Machine Learning Research},
+  year = {2022},
+  eprint = {2102.12586},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Stochastic optimization for fair risk minimization (FERMI). 12/15 review.}
+}
+
+@inproceedings{stacey2022supervising,
+  title = {{Supervising Model Attention with Human Explanations for Robust Natural Language Inference}},
+  author = {Stacey, Joe and Belinkov, Yonatan and Rei, Marek},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2022},
+  keywords = {Shap AAA},
+  annote = {Supervises attention with human explanations. For the training-time version. 12/15 review.}
+}
+
+@inproceedings{pruthi2020deceive,
+  title = {{Learning to Deceive with Attention-Based Explanations}},
+  author = {Pruthi, Danish and Gupta, Mansi and Dhingra, Bhuwan and Neubig, Graham and Lipton, Zachary C.},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2020},
+  doi = {10.18653/v1/2020.acl-main.432},
+  keywords = {Shap AAA},
+  annote = {Models can be trained to hide what they use behind attention. 12/15 review.}
+}
+
+@inproceedings{ross2017right,
+  title = {{Right for the Right Reasons: Training Differentiable Models by Constraining their Explanations}},
+  author = {Ross, Andrew Slavin and Hughes, Michael C. and Doshi-Velez, Finale},
+  booktitle = {Proceedings of the 26th International Joint Conference on Artificial Intelligence (IJCAI)},
+  year = {2017},
+  keywords = {Shap AAA},
+  annote = {Right for the right reasons: penalize input gradients on features the model shouldn't use. 12/15 review.}
+}
+
+@inproceedings{rieger2020cdep,
+  title = {{Interpretations are Useful: Penalizing Explanations to Align Neural Networks with Prior Knowledge}},
+  author = {Rieger, Laura and Singh, Chandan and Murdoch, W. James and Yu, Bin},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning (ICML)},
+  year = {2020},
+  eprint = {1909.13584},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Penalizes explanations to match prior knowledge (CDEP). 12/15 review.}
+}
+
+@inproceedings{liu2019priors,
+  title = {{Incorporating Priors with Feature Attribution on Text Classification}},
+  author = {Liu, Frederick and Avci, Besim},
+  booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2019},
+  doi = {10.18653/v1/P19-1631},
+  keywords = {Shap AAA},
+  annote = {Adds priors through feature attribution in training. 12/15 review.}
+}
+
+@inproceedings{joshi2022ertest,
+  title = {{ER-Test: Evaluating Explanation Regularization Methods for Language Models}},
+  author = {Joshi, Brihi and others},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2022},
+  year = {2022},
+  keywords = {Shap AAA},
+  annote = {Evaluates explanation regularization methods. 12/15 review.}
+}
+
+@inproceedings{kumar2018mmce,
+  title = {{Trainable Calibration Measures for Neural Networks from Kernel Mean Embeddings}},
+  author = {Kumar, Aviral and Sarawagi, Sunita and Jain, Ujjwal},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  year = {2018},
+  keywords = {Shap AAA},
+  annote = {Trainable calibration measure (MMCE). 12/15 review.}
+}
+
+@inproceedings{karandikar2021soft,
+  title = {{Soft Calibration Objectives for Neural Networks}},
+  author = {Karandikar, Archit and others},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS)},
+  year = {2021},
+  keywords = {Shap AAA},
+  annote = {Soft-binned ECE as a training objective. 12/15 review.}
+}
+
+@misc{hinton2015distilling,
+  title = {{Distilling the Knowledge in a Neural Network}},
+  author = {Hinton, Geoffrey and Vinyals, Oriol and Dean, Jeff},
+  year = {2015},
+  eprint = {1503.02531},
+  archiveprefix = {arXiv},
+  keywords = {Shap AAA},
+  annote = {Knowledge distillation. 12/15 review.}
+}
+
+@inproceedings{oladipo2026hierarchical,
+  title = {{Attention Based Hierarchical Modeling of EKGs for Interpretable Cardiac Disease Detection}},
+  author = {Oladipo, Eyiaraoluwa and Nazrul, S. and Padilla Rodriguez, M. and Nafea, Mohamed},
+  booktitle = {2026 IEEE 14th International Conference on Healthcare Informatics (ICHI)},
+  pages = {240--249},
+  address = {Minneapolis, MN, USA},
+  year = {2026},
+  doi = {10.1109/ICHI69079.2026.00040},
+  keywords = {SSL-HAN, from Dr. Nafea},
+  annote = {Ara's HAN for EKGs, which reads beat by beat. SSL-HAN builds on it, so I read it closely and listed what I needed to learn: LSTM encoders, bucketing for variable-length signals, Pan-Tompkins beat detection.}
+}
+
+@misc{gow2023mimicivecg,
+  title = {{MIMIC-IV-ECG: Diagnostic Electrocardiogram Matched Subset}},
+  author = {Gow, Brian and others},
+  howpublished = {PhysioNet},
+  year = {2023},
+  doi = {10.13026/4nqg-sb35},
+  keywords = {SSL-HAN},
+  annote = {About 800,000 unlabeled EKGs we pretrain on.}
+}
+
+@article{wagner2020ptbxl,
+  title = {{PTB-XL, a Large Publicly Available Electrocardiography Dataset}},
+  author = {Wagner, Patrick and Strodthoff, Nils and Bousseljot, Ralf-Dieter and others},
+  journal = {Scientific Data},
+  volume = {7},
+  pages = {154},
+  year = {2020},
+  doi = {10.1038/s41597-020-0495-6},
+  keywords = {SSL-HAN},
+  annote = {PTB-XL: the labeled EKGs for the 1\%, 10\% and 100\% linear-probe tests.}
+}
+
+@inproceedings{he2022mae,
+  title = {{Masked Autoencoders Are Scalable Vision Learners}},
+  author = {He, Kaiming and Chen, Xinlei and Xie, Saining and Li, Yanghao and Doll{\'a}r, Piotr and Girshick, Ross},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages = {16000--16009},
+  year = {2022},
+  keywords = {SSL-HAN},
+  annote = {Masked autoencoders. The idea behind hiding beats and redrawing them.}
+}
+
+@inproceedings{yuan2025ecg2tok,
+  title = {{ECG2TOK: ECG Pre-Training with Self-Distillation Semantic Tokenizers}},
+  author = {Yuan, Xiaoyu and others},
+  booktitle = {Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI)},
+  year = {2025},
+  keywords = {SSL-HAN},
+  annote = {EKG pretraining with semantic tokenizers. Cited in our proposal.}
+}
+
+@inproceedings{almasud2026benchmarking,
+  title = {{Benchmarking ECG FMs: A Reality Check Across Clinical Tasks}},
+  author = {Al-Masud, M. A. and Lopez Alcaraz, J. M. and Strodthoff, Nils},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2026},
+  eprint = {2509.25095},
+  archiveprefix = {arXiv},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@inproceedings{chen2020simclr,
+  title = {{A Simple Framework for Contrastive Learning of Visual Representations}},
+  author = {Chen, Ting and Kornblith, Simon and Norouzi, Mohammad and Hinton, Geoffrey},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning (ICML)},
+  series = {PMLR},
+  volume = {119},
+  pages = {1597--1607},
+  year = {2020},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@inproceedings{grill2020byol,
+  title = {{Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning}},
+  author = {Grill, Jean-Bastien and Strub, Florian and Altch{\'e}, Florent and Tallec, Corentin and Richemond, Pierre and Buchatskaya, Elena and Doersch, Carl and Avila Pires, Bernardo and Guo, Zhaohan and Gheshlaghi Azar, Mohammad and Piot, Bilal and Kavukcuoglu, Koray and Munos, R{\'e}mi and Valko, Michal},
+  booktitle = {Advances in Neural Information Processing Systems 33 (NeurIPS)},
+  pages = {21271--21284},
+  year = {2020},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@inproceedings{huang2026lvcg,
+  title = {{Learning Cardiac Latent Representations in Vectorcardiogram Space}},
+  author = {Huang, B. and Zhao, P. and Li, Z. and Lee, P. and Jin, W. and Liew, A. and Jin, M. and Pan, S.},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series = {PMLR},
+  volume = {306},
+  year = {2026},
+  eprint = {2605.31249},
+  archiveprefix = {arXiv},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@inproceedings{jin2025heartlang,
+  title = {{Reading Your Heart: Learning ECG Words and Sentences via Pre-training ECG Language Model}},
+  author = {Jin, J. and Wang, H. and Li, H. and Li, J. and Pan, J. and Hong, S.},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025},
+  eprint = {2502.10707},
+  archiveprefix = {arXiv},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@inproceedings{kiyasseh2021clocs,
+  title = {{CLOCS: Contrastive Learning of Cardiac Signals Across Space, Time, and Patients}},
+  author = {Kiyasseh, Dani and Zhu, Tingting and Clifton, David A.},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning (ICML)},
+  series = {PMLR},
+  volume = {139},
+  pages = {5606--5615},
+  year = {2021},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@article{lin2026ecglfm,
+  title = {{A Self-Supervised Electrocardiogram Foundation Model for Empowering Cardiovascular Disease Prediction and Genetic Factor Discovery}},
+  author = {Lin, S. and Li, Z. and Wu, Q. and Chen, Y. and Yang, Y. and Zhao, H.},
+  journal = {Nature Communications},
+  volume = {17},
+  pages = {5771},
+  year = {2026},
+  doi = {10.1038/s41467-026-72436-2},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@inproceedings{liu2024merl,
+  title = {{Zero-Shot ECG Classification with Multimodal Learning and Test-time Clinical Knowledge Enhancement}},
+  author = {Liu, Che and Wan, Zhongwei and Ouyang, Cheng and Shah, Anand and Bai, Wenjia and Arcucci, Rossella},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series = {PMLR},
+  volume = {235},
+  pages = {31949--31963},
+  year = {2024},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@article{liu2026aclecg,
+  title = {{ACL-ECG: Anatomy-Aware Contrastive Learning for Multi-Lead Electrocardiograms}},
+  author = {Liu, W. and Wu, Z. and Yuan, Z.},
+  journal = {Sensors},
+  volume = {26},
+  number = {3},
+  pages = {1080},
+  year = {2026},
+  doi = {10.3390/s26031080},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@article{mckeen2025ecgfm,
+  title = {{ECG-FM: An Open Electrocardiogram Foundation Model}},
+  author = {McKeen, Kaden and Masood, Sameer and Toma, Augustin and Rubin, Barry and Wang, Bo},
+  journal = {JAMIA Open},
+  volume = {8},
+  number = {5},
+  pages = {ooaf122},
+  year = {2025},
+  doi = {10.1093/jamiaopen/ooaf122},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@inproceedings{nguyen2025tolerantecg,
+  title = {{TolerantECG: A Foundation Model for Imperfect Electrocardiogram}},
+  author = {Nguyen, H. D. and Pham, T.-T. and Le, N. and Nguyen, V.},
+  booktitle = {Proceedings of the 33rd ACM International Conference on Multimedia (MM '25)},
+  pages = {8097--8105},
+  year = {2025},
+  doi = {10.1145/3746027.3755287},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@misc{oord2018cpc,
+  title = {{Representation Learning with Contrastive Predictive Coding}},
+  author = {van den Oord, Aaron and Li, Yazhe and Vinyals, Oriol},
+  year = {2018},
+  eprint = {1807.03748},
+  archiveprefix = {arXiv},
+  keywords = {SSL-HAN, contrastive SSL},
+  annote = {Used for my contrastive self-supervised pro/con list for the SSL-HAN team (10/30). Skimmed for its method.}
+}
+
+@misc{speth2024sinc,
+  title = {{SiNC+: Adaptive Camera-Based Vitals with Unsupervised Learning of Periodic Signals}},
+  author = {Speth, Jeremy and Vance, Nathan and Flynn, Patrick and Czajka, Adam},
+  year = {2024},
+  eprint = {2404.13449},
+  archiveprefix = {arXiv},
+  keywords = {SSL-HAN},
+  annote = {Learns quasi-periodic physiological signals without labels using frequency-domain priors. Read the relevant parts when SSL-HAN started as a quasiperiodic EKG prior.}
+}
+
+@inproceedings{ribeiro2016lime,
+  title = {{"Why Should I Trust You?": Explaining the Predictions of Any Classifier}},
+  author = {Ribeiro, Marco Tulio and Singh, Sameer and Guestrin, Carlos},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)},
+  pages = {1135--1144},
+  year = {2016},
+  doi = {10.1145/2939672.2939778},
+  keywords = {XAI class},
+  annote = {LIME explains one prediction at a time with a simple local model. A common comparison point for Shapley-based explanations. Read for the XAI class.}
+}
+
+@inproceedings{kaur2020interpreting,
+  title = {{Interpreting Interpretability: Understanding Data Scientists' Use of Interpretability Tools for Machine Learning}},
+  author = {Kaur, Harmanpreet and Nori, Harsha and Jenkins, Samuel and Caruana, Rich and Wallach, Hanna and Wortman Vaughan, Jennifer},
+  booktitle = {Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems},
+  year = {2020},
+  doi = {10.1145/3313831.3376219},
+  keywords = {XAI class, from Dr. Nafea},
+  annote = {How data scientists actually use interpretability tools. XAI quiz review.}
+}
+
+@article{rudin2019stop,
+  title = {{Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead}},
+  author = {Rudin, Cynthia},
+  journal = {Nature Machine Intelligence},
+  volume = {1},
+  number = {5},
+  pages = {206--215},
+  year = {2019},
+  doi = {10.1038/s42256-019-0048-x},
+  keywords = {XAI class, from Dr. Nafea},
+  annote = {Argues for interpretable models over explaining black boxes in high-stakes decisions. XAI quiz review.}
+}
+
+@inproceedings{poursabzi2021manipulating,
+  title = {{Manipulating and Measuring Model Interpretability}},
+  author = {Poursabzi-Sangdeh, Forough and Goldstein, Daniel G. and Hofman, Jake M. and Wortman Vaughan, Jennifer and Wallach, Hanna},
+  booktitle = {Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems},
+  year = {2021},
+  doi = {10.1145/3411764.3445315},
+  keywords = {XAI class, from Dr. Nafea},
+  annote = {Measures how model interpretability affects people. XAI quiz review.}
+}
+
+@misc{abay2020mitigating,
+  title = {{Mitigating Bias in Federated Learning}},
+  author = {Abay, Annie and Zhou, Yi and Baracaldo, Nathalie and Rajamoni, Shashank and Chuba, Ebube and Ludwig, Heiko},
+  year = {2020},
+  eprint = {2012.02447},
+  archiveprefix = {arXiv},
+  keywords = {background, from Dr. Nafea},
+  annote = {Bias mitigation in federated learning. Assigned by Dr. Nafea early in the semester; shelved 10/13.}
+}
+
+@article{glymour2019review,
+  title = {{Review of Causal Discovery Methods Based on Graphical Models}},
+  author = {Glymour, Clark and Zhang, Kun and Spirtes, Peter},
+  journal = {Frontiers in Genetics},
+  volume = {10},
+  pages = {524},
+  year = {2019},
+  doi = {10.3389/fgene.2019.00524},
+  keywords = {FCD review, from Dr. Nafea},
+  annote = {Background for the federated causal discovery paper; I presented it on 10/16.}
+}
+
+@misc{abyaneh2022fedcdi,
+  title = {{Federated Causal Discovery from Interventions}},
+  author = {Abyaneh, A. and Scherrer, N. and Schwab, P. and Bauer, S. and Sch{\"o}lkopf, B. and Mehrjou, A.},
+  year = {2022},
+  eprint = {2211.03846},
+  archiveprefix = {arXiv},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{baldo2026regret,
+  title = {{Regret-Based Federated Causal Discovery with Unknown Interventions}},
+  author = {Baldo, F. and Assaad, C. K.},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series = {PMLR},
+  volume = {306},
+  pages = {5849--5863},
+  year = {2026},
+  url = {https://proceedings.mlr.press/v306/baldo26a.html},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@article{gao2023feddag,
+  title = {{FedDAG: Federated DAG Structure Learning}},
+  author = {Gao, E. and Chen, J. and Shen, L. and Liu, T. and Gong, M. and Bondell, H.},
+  journal = {Transactions on Machine Learning Research},
+  year = {2023},
+  eprint = {2112.03555},
+  archiveprefix = {arXiv},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@misc{guo2026survey,
+  title = {{A Survey on Federated Causal Discovery and Inference}},
+  author = {Guo, X. and Wang, Y. and Xiang, G. and Tang, X. and Yu, K. and Yu, H. and Yang, Q.},
+  year = {2026},
+  eprint = {2606.23741},
+  archiveprefix = {arXiv},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{guo2024fedcsl,
+  title = {{FedCSL: A Scalable and Accurate Approach to Federated Causal Structure Learning}},
+  author = {Guo, X. and Yu, K. and Liu, L. and Li, J.},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume = {38},
+  number = {11},
+  pages = {12235--12243},
+  year = {2024},
+  doi = {10.1609/aaai.v38i11.29113},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@misc{he2016causal,
+  title = {{Causal Network Learning from Multiple Interventions of Unknown Manipulated Targets}},
+  author = {He, Y.-B. and Geng, Z.},
+  year = {2016},
+  eprint = {1610.08611},
+  archiveprefix = {arXiv},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@article{huang2023privacy,
+  title = {{Towards Privacy-Aware Causal Structure Learning in Federated Setting}},
+  author = {Huang, J. and Guo, X. and Yu, K. and Cao, F. and Liang, J.},
+  journal = {IEEE Transactions on Big Data},
+  volume = {9},
+  number = {6},
+  pages = {1525--1535},
+  year = {2023},
+  doi = {10.1109/TBDATA.2023.3285477},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{li2024fcdheterogeneous,
+  title = {{Federated Causal Discovery from Heterogeneous Data}},
+  author = {Li, L. and Ng, I. and Luo, G. and Huang, B. and Chen, G. and Liu, T. and Gu, B. and Zhang, K.},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  pages = {10901--10934},
+  year = {2024},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{meek1995causal,
+  title = {{Causal Inference and Causal Explanation with Background Knowledge}},
+  author = {Meek, Christopher},
+  booktitle = {Proceedings of the Eleventh Conference on Uncertainty in Artificial Intelligence (UAI)},
+  pages = {403--410},
+  year = {1995},
+  eprint = {1302.4972},
+  archiveprefix = {arXiv},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{mian2023regrets,
+  title = {{Nothing but Regrets: Privacy-Preserving Federated Causal Discovery}},
+  author = {Mian, O. and Kaltenpoth, D. and Kamp, M. and Vreeken, J.},
+  booktitle = {Proceedings of the 26th International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  series = {PMLR},
+  volume = {206},
+  pages = {8263--8278},
+  year = {2023},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{ng2022federated,
+  title = {{Towards Federated Bayesian Network Structure Learning with Continuous Optimization}},
+  author = {Ng, Ignavier and Zhang, Kun},
+  booktitle = {Proceedings of the 25th International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  series = {PMLR},
+  volume = {151},
+  pages = {8095--8111},
+  year = {2022},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@misc{wang2021fedchi2,
+  title = {{FED-$\chi^2$: Privacy Preserving Federated Correlation Test}},
+  author = {Wang, L. and Pang, Q. and Wang, S. and Song, D.},
+  year = {2021},
+  eprint = {2105.14618},
+  archiveprefix = {arXiv},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{wang2022efficient,
+  title = {{Efficient Causal Structure Learning from Multiple Interventional Datasets with Unknown Targets}},
+  author = {Wang, Y. and Cao, F. and Yu, K. and Liang, J.},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume = {36},
+  number = {8},
+  pages = {8584--8593},
+  year = {2022},
+  doi = {10.1609/aaai.v36i8.20836},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
+
+@inproceedings{wang2023practical,
+  title = {{Towards Practical Federated Causal Structure Learning}},
+  author = {Wang, Z. and Ma, P. and Wang, S.},
+  booktitle = {Machine Learning and Knowledge Discovery in Databases: Research Track (ECML PKDD)},
+  series = {Lecture Notes in Computer Science},
+  volume = {14170},
+  pages = {351--367},
+  publisher = {Springer},
+  year = {2023},
+  eprint = {2306.09433},
+  archiveprefix = {arXiv},
+  keywords = {FCD review},
+  annote = {Used for my review of a federated causal discovery paper (submitted 10/21). Skimmed or read parts to understand earlier contributions.}
+}
