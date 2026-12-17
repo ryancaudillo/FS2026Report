@@ -102,8 +102,8 @@ Code for both projects is in private GitHub repositories, still in progress. Fig
 ## End-of-Semester Check List
 
 - [ ] I have sent up-to-date contact information (email and a mobile number) to Dr. Sedigh Sarvestani, so she can contact me if any of my research files are missing or corrupt.
-- [ ] I have documented all code I wrote during the past semester. This code can be found in the ____________ repository on GitHub. Give a very specific link so your documentation can be checked.
-- [ ] I have uploaded editable source files of any figures I created for the project this semester. Related files can be found in the ____________ repository on GitHub. If you don't have figures, explain why.
+- [ ] I have documented all code I wrote during the past semester. This code can be found in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and SSL-HAN (https://github.com/ryancaudillo/SSL-HAN) repositories on GitHub. Give a very specific link so your documentation can be checked.
+- [ ] I have uploaded editable source files of any figures I created for the project this semester. Related files can be found in the FS2026Report repository on GitHub (https://github.com/ryancaudillo/FS2026Report/tree/main/figures_fall2026). If you don't have figures, explain why.
 - [ ] I have updated my "research objectives and accomplishments" file.
 - [ ] I have cleaned up my tasks on Teams and have added tasks for future work on my project.
 - [ ] The Team front page reflects the current stage of my work.
