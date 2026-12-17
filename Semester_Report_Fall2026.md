@@ -27,7 +27,7 @@ Both projects are about explainable machine learning: making a model's explanati
 
 ## Major Accomplishments
 
-Code for both projects is in private GitHub repositories, still in progress. Figures are editable in my Fall 2026 Timeline sheet and the 12/10 presentation deck.
+Code for both projects is in private GitHub repositories, still in progress. Editable figure sources are in the FS2026Report repository on GitHub.
 
 **Shap AAA**
 
@@ -49,8 +49,6 @@ Code for both projects is in private GitHub repositories, still in progress. Fig
 | 12/8 | My individual progress report; Yev compiled the team mid-progress report from ours | Mid_Progress_Report_XAI.pdf |
 
 **Other**
-- Federated causal discovery paper review, submitted 10/21.
-- Weekly research reports to Dr. Nafea and Dr. Sedigh since mid-October; about 262 research hours logged 10/7 to 12/13 (some estimated). [HIGHLIGHT: optional; the template does not ask for hours]
 - Outreach: Miner Champions high school visit (11/24) and a Teen Science Café talk at the Kaleidoscope Discovery Center (12/3), "Right for the Wrong Reason: How AI Thinks."
 
 ## Challenges Encountered
@@ -62,8 +60,7 @@ Code for both projects is in private GitHub repositories, still in progress. Fig
 
 **Open**
 - Exact Shapley values need 1,024 model runs per record. Idea: compare exact and sampled values on about 10 rows to see how many samples are enough.
-- When a model shows almost no gap between groups (Gemma), the fairness push has no clear direction, and two fairness rules pull against each other. This needs a rule we agree on with Yev and Dr. Nafea.
-- Dr. Sedigh asked how specialists read EKGs. Clinicians check rhythm across beats, then the shape of each beat (P wave, QRS, T wave), which matches the HAN's two levels (University of Utah ECG method, ecg.utah.edu/lesson/2). Still to do: check per-beat scores against cardiologist reads.
+- When a model shows almost no gap between groups (Gemma), the fairness push has no clear direction, and two fairness rules pull against each other.
 
 ## Next Steps
 
@@ -74,11 +71,11 @@ Code for both projects is in private GitHub repositories, still in progress. Fig
 - Catch up on the CS229 ML notes over break.
 - Wish list: find the smallest share of labels that is enough for SSL-HAN (Dr. Sedigh's question).
 
-**Planned publications** [confirm with Dr. Nafea and Yev]
+**Planned publications**
 
 | Subject | Venue | Target date |
 | --- | --- | --- |
-| Shap AAA: Shapley-guided attention for fair LLM risk scores | [IEEE ICHI or IJCNN; confirm] | [date] |
+| Shap AAA: Shapley-guided attention for fair LLM risk scores | TBD | TBD |
 
 **Waiting on**
 - Dr. Nafea: which spring courses to take from the list I sent on 11/30.
@@ -95,21 +92,25 @@ Code for both projects is in private GitHub repositories, still in progress. Fig
 
 ## Self-assessment
 
-- **Overall score:** 7/10. [Note to finish.]
-- **What did you do well?** I checked my results before building on them, and I kept a research journal and sent weekly reports since mid-October.
+- **Overall score:** 7/10. I learned a lot this semester, most of all about myself: how I work best, and what I need to keep working on to keep improving semester over semester. [HIGHLIGHT]
+- **What did you do well?** I consistently checked my results before adding another layer on top of them, adding checks throughout the process: I reproduced the folktexts benchmark within 0.02 AUC of the paper and wrote 12 automated checks for my pretraining code. I also started keeping a research journal, which has been very helpful for keeping track of my work, and sent weekly progress reports to Dr. Nafea and Dr. Sedigh since mid-October. [HIGHLIGHT]
 - **What will you do differently?** Talk more in meetings, spend more time preparing for presentations, take more notes, and notice earlier when I'm overextended.
 
 ## End-of-Semester Check List
 
-- [ ] I have sent up-to-date contact information (email and a mobile number) to Dr. Sedigh Sarvestani, so she can contact me if any of my research files are missing or corrupt.
+- [x] I have sent up-to-date contact information (email and a mobile number) to Dr. Sedigh Sarvestani, so she can contact me if any of my research files are missing or corrupt.
+  - ryancaudillo@outlook.com, rbc2tc@umsystem.edu, 6363878584
 - [ ] I have documented all code I wrote during the past semester. This code can be found in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and SSL-HAN (https://github.com/ryancaudillo/SSL-HAN) repositories on GitHub. Give a very specific link so your documentation can be checked.
-- [ ] I have uploaded editable source files of any figures I created for the project this semester. Related files can be found in the FS2026Report repository on GitHub (https://github.com/ryancaudillo/FS2026Report/tree/main/figures_fall2026). If you don't have figures, explain why.
-- [ ] I have updated my "research objectives and accomplishments" file.
+- [x] I have uploaded editable source files of any figures I created for the project this semester. Related files can be found in the FS2026Report repository on GitHub (https://github.com/ryancaudillo/FS2026Report/tree/main/figures_fall2026). If you don't have figures, explain why.
+- [x] I have updated my "research objectives and accomplishments" file.
+  - Research_Objectives_and_Accomplishments_Ryan_Caudillo.docx, in https://github.com/ryancaudillo/FS2026Report
 - [ ] I have cleaned up my tasks on Teams and have added tasks for future work on my project.
 - [ ] The Team front page reflects the current stage of my work.
 - [ ] I have a list of potential publication venues for my work. I have uploaded it to my individual directory.
+  - Shap AAA: IEEE ICHI, IJCNN
 - [ ] I have uploaded all of my references to the __________ folder on Zotero. Each reference includes a "note" field that lists my thoughts for the paper.
 - [ ] I have uploaded my semester report to my individual directory on OneDrive.
+  - Also in https://github.com/ryancaudillo/FS2026Report
 - [ ] I have updated my Outlook calendar to reflect my schedule for next semester. Any flexible engagements are marked as such so they won't interfere with scheduling of group meetings.
 - [ ] I have completed the end-of-semester survey on Teams.
 

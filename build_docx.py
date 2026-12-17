@@ -1,6 +1,5 @@
 import re, sys, copy
-sys.path.insert(0,'/home/claude/work')
-from gantt_part import gantt
+from gantt_part import gantt, _tblpr_insert
 from docx import Document
 from docx.shared import Pt, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -21,11 +20,41 @@ def runs(p,text,size=None,bold_all=False):
 def para(text,style=None,size=None,bold=False,align=None):
     p=doc.add_paragraph(style=style) if style else doc.add_paragraph()
     hl='[HIGHLIGHT' in text
+    text=text.replace(' [HIGHLIGHT]','')
     runs(p,text,size,bold)
     if hl:
         from docx.enum.text import WD_COLOR_INDEX
         for r in p.runs: r.font.highlight_color=WD_COLOR_INDEX.YELLOW
     if align: p.alignment=align
+    return p
+from docx.oxml import parse_xml
+from docx.enum.text import WD_COLOR_INDEX
+W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+W14='xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"'
+_numel=doc.part.numbering_part.element
+_abs=parse_xml('<w:abstractNum %s w:abstractNumId="90"><w:multiLevelType w:val="hybridMultilevel"/>'
+  '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="\u00b7"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="270"/></w:pPr><w:rPr><w:rFonts w:ascii="Symbol" w:hAnsi="Symbol" w:hint="default"/></w:rPr></w:lvl>'
+  '<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="o"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="900" w:hanging="270"/></w:pPr><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:hint="default"/></w:rPr></w:lvl>'
+  '</w:abstractNum>' % W)
+_first_num=_numel.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}num')
+_first_num.addprevious(_abs)
+_numel.append(parse_xml('<w:num %s w:numId="90"><w:abstractNumId w:val="90"/></w:num>' % W))
+def bullet(text,level=0):
+    p=para(text,style='List Paragraph')
+    pPr=p._p.get_or_add_pPr()
+    pPr.append(parse_xml('<w:numPr %s><w:ilvl w:val="%d"/><w:numId w:val="90"/></w:numPr>' % (W,level)))
+    return p
+_cbid=[1000]
+def checkbox(text,checked):
+    p=para('',style='List Paragraph')
+    p.paragraph_format.left_indent=Inches(0.3); p.paragraph_format.first_line_indent=Inches(-0.3)
+    _cbid[0]+=1; mark='\u2612' if checked else '\u2610'
+    font='<w:rPr><w:rFonts w:ascii="MS Gothic" w:eastAsia="MS Gothic" w:hAnsi="MS Gothic" w:hint="eastAsia"/></w:rPr>'
+    p._p.append(parse_xml('<w:sdt %s %s><w:sdtPr>%s<w:id w:val="%d"/><w14:checkbox><w14:checked w14:val="%d"/>'
+      '<w14:checkedState w14:val="2612" w14:font="MS Gothic"/><w14:uncheckedState w14:val="2610" w14:font="MS Gothic"/></w14:checkbox></w:sdtPr>'
+      '<w:sdtContent><w:r>%s<w:t>%s</w:t></w:r></w:sdtContent></w:sdt>' % (W,W14,font,_cbid[0],1 if checked else 0,font,mark)))
+    r=p.add_run('\t'+text)
+    if not checked: r.font.highlight_color=WD_COLOR_INDEX.YELLOW
     return p
 i=0; tbl=[]
 def flush():
@@ -38,7 +67,7 @@ def flush():
     b=OxmlElement('w:tblBorders')
     for e in ('top','left','bottom','right','insideH','insideV'):
         x=OxmlElement('w:'+e); x.set(qn('w:val'),'single'); x.set(qn('w:sz'),'4'); x.set(qn('w:color'),'999999'); b.append(x)
-    t._tbl.tblPr.append(b)
+    _tblpr_insert(t._tbl.tblPr,b)
     for ri,r in enumerate(rows):
         for ci,c in enumerate(r):
             cell=t.cell(ri,ci); cell.paragraphs[0].text=''
@@ -55,9 +84,11 @@ for line in md:
         doc.add_picture('figures_fall2026/fig_'+mf.group(1)+'.png',width=Inches(6.3)); doc.paragraphs[-1].alignment=WD_ALIGN_PARAGRAPH.CENTER; continue
     if s.startswith('# '): para(s[2:],size=20,bold=True); continue
     if s.startswith('## '): p=para(s[3:],size=14,bold=True); p.paragraph_format.keep_with_next=True; continue
-    if re.match(r'^\s*- \[ \] ',s): para('\u2610 '+s.split('] ',1)[1],style='List Paragraph'); continue
+    mc=re.match(r'^- \[( |x)\] (.*)',s)
+    if mc: checkbox(mc.group(2),mc.group(1)=='x'); continue
     if re.match(r'^\s*- ',s):
-        p=para('\u2022\t'+re.sub(r'^\s*- ','',s),style=BUL); p.paragraph_format.left_indent=Inches(0.35); p.paragraph_format.first_line_indent=Inches(-0.2); continue
+        lvl=1 if re.match(r'^\s{2,}- ',s) else 0
+        bullet(re.sub(r'^\s*- ','',s),lvl); continue
     if re.match(r'^\d+\. ',s): para(s,style='List Paragraph'); continue
     para(s)
 flush()
@@ -65,7 +96,7 @@ flush()
 from docx.enum.text import WD_COLOR_INDEX
 def _mark(p):
     t=p.text
-    if re.search(r'\[[^\]]+\]',t) or t.startswith('\u2610') or 'Updated 11/20/2025' in t:
+    if re.search(r'\[[^\]]+\]',t):
         for r in p.runs: r.font.highlight_color=WD_COLOR_INDEX.YELLOW
 for p in doc.paragraphs: _mark(p)
 for t in doc.tables:
@@ -73,5 +104,8 @@ for t in doc.tables:
         for c in row.cells:
             for p in c.paragraphs: _mark(p)
 for sec in doc.sections:
-    for p in sec.footer.paragraphs: _mark(p)
+    for f in (sec.footer, sec.first_page_footer, sec.even_page_footer):
+        for p in f.paragraphs:
+            if 'Updated' in p.text:
+                for r in p.runs: r.text=''
 doc.save('Semester_Report_Fall2026_Ryan_Caudillo.docx'); print(sorted(n for n in names if 'List' in n or 'Table' in n or 'Heading' in n))
