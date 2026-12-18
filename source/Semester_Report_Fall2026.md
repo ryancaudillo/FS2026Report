@@ -33,20 +33,20 @@ Code is in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and S
 
 | Date | Accomplishment | Documentation |
 | --- | --- | --- |
-| 11/6 | Reproduced the folktexts benchmark on Gemma 2B within 0.02 AUC of the paper; tested 16 small models | SHAP-AAA-LLM; FS2026Report: documents/Weekly_Report_11-2_to_11-8.pdf |
+| 11/6 | Reproduced the folktexts benchmark on Gemma 2B within 0.02 AUC of the paper; tested 16 small models | SHAP-AAA-LLM; FS2026Report: docs/Weekly_Report_11-2_to_11-8.pdf |
 | 11/16 to 11/20 | Built an attention probe that reads and edits attention, matching standard attention on 5 models; mapped each census sentence to its tokens | SHAP-AAA-LLM: attention_probe.py, gather.py |
-| 11/19 | Found census facts are about half the prompt but get only 5 to 7% of the attention (Gemma 2B) | FS2026Report: documents/Ryan_Final_Presentation_12-10.pptx |
-| 12/7 | Literature review of 9 attention papers, with a deck and reading list for Yev | FS2026Report: documents/lit_review_AAA_ryan.pdf |
-| 12/11 to 12/13 | First graded-scaling runs on Qwen2-1.5B and Gemma-2B (local). On Qwen the gap between groups dropped 38% with no significant accuracy cost; on Gemma it did not improve | FS2026Report: documents/Graded_Scaling_Results_12-13.html, SHAP-AAA_Pipeline_12-13.html, SHAP-AAA_Hurdles_12-13.html |
+| 11/19 | Found census facts are about half the prompt but get only 5 to 7% of the attention (Gemma 2B) | FS2026Report: docs/Ryan_Final_Presentation_12-10.pptx |
+| 12/7 | Literature review of 9 attention papers, with a deck and reading list for Yev | FS2026Report: docs/lit_review_AAA_ryan.pdf |
+| 12/11 to 12/13 | First graded-scaling runs on Qwen2-1.5B and Gemma-2B (local). On Qwen the gap between groups dropped 38% with no significant accuracy cost; on Gemma it did not improve | FS2026Report: docs/Graded_Scaling_Results_12-13.html, SHAP-AAA_Pipeline_12-13.html, SHAP-AAA_Hurdles_12-13.html |
 
 **SSL-HAN**
 
 | Date | Accomplishment | Documentation |
 | --- | --- | --- |
-| 10/30 | Compared contrastive self-supervised methods; project proposal with the team | FS2026Report: documents/XAI_Project_Proposal.pdf |
+| 10/30 | Compared contrastive self-supervised methods; project proposal with the team | FS2026Report: docs/XAI_Project_Proposal.pdf |
 | 11/9 to 11/15 | Trained the HAN on MIMIC-IV-ECG and built the masked-beat model | SSL-HAN |
-| 11/16 to 12/6 | Pretraining script and 12 automated checks; first runs. Pretraining beat an untrained model at every label amount, most at 1% of labels (+4.6 AUC points) | FS2026Report: documents/XAI_Ryan_Individual_Report.pdf |
-| 12/8 | My individual progress report; Yev compiled the team mid-progress report from ours | FS2026Report: documents/Mid_Progress_Report_XAI.pdf |
+| 11/16 to 12/6 | Pretraining script and 12 automated checks; first runs. Pretraining beat an untrained model at every label amount, most at 1% of labels (+4.6 AUC points) | FS2026Report: docs/XAI_Ryan_Individual_Report.pdf |
+| 12/8 | My individual progress report; Yev compiled the team mid-progress report from ours | FS2026Report: docs/Mid_Progress_Report_XAI.pdf |
 
 **Other**
 - Outreach: Miner Champions high school visit (11/24) and a Teen Science Café talk at the Kaleidoscope Discovery Center (12/3), "Right for the Wrong Reason: How AI Thinks."
@@ -101,7 +101,7 @@ Code is in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and S
 - [x] I have sent up-to-date contact information (email and a mobile number) to Dr. Sedigh Sarvestani, so she can contact me if any of my research files are missing or corrupt.
   - ryancaudillo@outlook.com, rbc2tc@umsystem.edu, 6363878584
 - [ ] I have documented all code I wrote during the past semester. This code can be found in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and SSL-HAN (https://github.com/ryancaudillo/SSL-HAN) repositories on GitHub. Give a very specific link so your documentation can be checked.
-- [x] I have uploaded editable source files of any figures I created for the project this semester. Related files can be found in the FS2026Report repository on GitHub (https://github.com/ryancaudillo/FS2026Report/tree/main/figures_fall2026). If you don't have figures, explain why.
+- [x] I have uploaded editable source files of any figures I created for the project this semester. Related files can be found in the FS2026Report repository on GitHub (https://github.com/ryancaudillo/FS2026Report/tree/main/figures). If you don't have figures, explain why.
 - [x] I have updated my "research objectives and accomplishments" file.
   - Research_Objectives_and_Accomplishments_Ryan_Caudillo.docx, in https://github.com/ryancaudillo/FS2026Report
 - [ ] I have cleaned up my tasks on Teams and have added tasks for future work on my project.

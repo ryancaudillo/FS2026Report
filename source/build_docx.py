@@ -81,7 +81,7 @@ for line in md:
     if s=='[GANTT]': gantt(doc); continue
     mf=re.match(r'^\[FIG (\w+)\]$',s)
     if mf:
-        doc.add_picture('figures_fall2026/fig_'+mf.group(1)+'.png',width=Inches(6.3)); doc.paragraphs[-1].alignment=WD_ALIGN_PARAGRAPH.CENTER; continue
+        doc.add_picture('../figures/fig_'+mf.group(1)+'.png',width=Inches(6.3)); doc.paragraphs[-1].alignment=WD_ALIGN_PARAGRAPH.CENTER; continue
     if s.startswith('# '): para(s[2:],size=20,bold=True); continue
     if s.startswith('## '): p=para(s[3:],size=14,bold=True); p.paragraph_format.keep_with_next=True; continue
     mc=re.match(r'^- \[( |x)\] (.*)',s)
@@ -108,4 +108,4 @@ for sec in doc.sections:
         for p in f.paragraphs:
             if 'Updated' in p.text:
                 for r in p.runs: r.text=''
-doc.save('Semester_Report_Fall2026_Ryan_Caudillo.docx'); print(sorted(n for n in names if 'List' in n or 'Table' in n or 'Heading' in n))
+doc.save('../Semester_Report_Fall2026_Ryan_Caudillo.docx'); print(sorted(n for n in names if 'List' in n or 'Table' in n or 'Heading' in n))
