@@ -92,8 +92,8 @@ Code is in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and S
 
 ## Self-assessment
 
-- **Overall score:** 7/10. I learned a lot this semester, most of all about myself: how I work best, and what I need to keep working on to keep improving semester over semester. [HIGHLIGHT]
-- **What did you do well?** I consistently checked my results before adding another layer on top of them, adding checks throughout the process: I reproduced the folktexts benchmark within 0.02 AUC of the paper and wrote 12 automated checks for my pretraining code. I also started keeping a research journal, which has been very helpful for keeping track of my work, and sent weekly progress reports to Dr. Nafea and Dr. Sedigh since mid-October. [HIGHLIGHT]
+- **Overall score:** 7/10. I learned a lot this semester, most of all about myself: how I work best, and what I need to keep working on to keep improving semester over semester.
+- **What did you do well?** I consistently checked my results before adding another layer on top of them, adding checks throughout the process: I reproduced the folktexts benchmark within 0.02 AUC of the paper and wrote 12 automated checks for my pretraining code. I also started keeping a research journal, which has been very helpful for keeping track of my work, and sent weekly progress reports to Dr. Nafea and Dr. Sedigh since mid-October.
 - **What will you do differently?** Talk more in meetings, spend more time preparing for presentations, take more notes, and notice earlier when I'm overextended.
 
 ## End-of-Semester Check List
@@ -112,6 +112,7 @@ Code is in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and S
 - [ ] I have uploaded my semester report to my individual directory on OneDrive.
   - Also in https://github.com/ryancaudillo/FS2026Report
 - [ ] I have updated my Outlook calendar to reflect my schedule for next semester. Any flexible engagements are marked as such so they won't interfere with scheduling of group meetings.
+  - My Outlook calendar is waiting on my final spring class schedule; I'll update it once that's set.
 - [ ] I have completed the end-of-semester survey on Teams.
 
 ## Intellectual merit of your research

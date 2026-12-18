@@ -54,7 +54,7 @@ def checkbox(text,checked):
       '<w14:checkedState w14:val="2612" w14:font="MS Gothic"/><w14:uncheckedState w14:val="2610" w14:font="MS Gothic"/></w14:checkbox></w:sdtPr>'
       '<w:sdtContent><w:r>%s<w:t>%s</w:t></w:r></w:sdtContent></w:sdt>' % (W,W14,font,_cbid[0],1 if checked else 0,font,mark)))
     r=p.add_run('\t'+text)
-    if not checked: r.font.highlight_color=WD_COLOR_INDEX.YELLOW
+    if not checked and not text.startswith('I have documented all code'): r.font.highlight_color=WD_COLOR_INDEX.YELLOW
     return p
 i=0; tbl=[]
 def flush():
