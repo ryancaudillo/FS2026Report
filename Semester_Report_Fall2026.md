@@ -14,7 +14,7 @@ Both projects are about explainable machine learning: making a model's explanati
 
 [FIG shapaaa]
 
-**SSL-HAN: Self-Supervised Learning Hierarchical Attention Network for EKGs** (XAI course project with Yev Vainerman and Adam Koniecko)
+**SSL-HAN: Self-Supervised Learning Hierarchical Attention Network for EKGs** (explainable AI (XAI) course project with Yev Vainerman and Adam Koniecko)
 - Goal: a model that diagnoses heart conditions from 12-lead EKGs using very few cardiologist labels, by first learning from about 800,000 unlabeled EKGs.
 - Our lab's model (HAN) reads the EKG beat by beat, so each diagnosis can be traced back to single heartbeats.
 - Test: with 1%, 10% or 100% of the labels, does pretraining improve diagnosis?
@@ -109,6 +109,7 @@ Code for both projects is in private GitHub repositories, still in progress. Edi
 - [ ] I have a list of potential publication venues for my work. I have uploaded it to my individual directory.
   - Shap AAA: IEEE ICHI, IJCNN
 - [ ] I have uploaded all of my references to the __________ folder on Zotero. Each reference includes a "note" field that lists my thoughts for the paper.
+  - I was having difficulties getting into my Zotero account from my personal computer and will update Zotero once I am in the lab.
 - [ ] I have uploaded my semester report to my individual directory on OneDrive.
   - Also in https://github.com/ryancaudillo/FS2026Report
 - [ ] I have updated my Outlook calendar to reflect my schedule for next semester. Any flexible engagements are marked as such so they won't interfere with scheduling of group meetings.
