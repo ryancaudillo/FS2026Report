@@ -100,7 +100,7 @@ Code is in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and S
 
 - [x] I have sent up-to-date contact information (email and a mobile number) to Dr. Sedigh Sarvestani, so she can contact me if any of my research files are missing or corrupt.
   - ryancaudillo@outlook.com, rbc2tc@umsystem.edu, 6363878584
-- [ ] I have documented all code I wrote during the past semester. This code can be found in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and SSL-HAN (https://github.com/ryancaudillo/SSL-HAN) repositories on GitHub. Give a very specific link so your documentation can be checked.
+- [ ] I have documented all code I wrote during the past semester. This code can be found in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM/blob/main/README.md) and SSL-HAN (https://github.com/ryancaudillo/SSL-HAN/blob/main/README.md) repositories on GitHub. Give a very specific link so your documentation can be checked.
 - [x] I have uploaded editable source files of any figures I created for the project this semester. Related files can be found in the FS2026Report repository on GitHub (https://github.com/ryancaudillo/FS2026Report/tree/main/figures). If you don't have figures, explain why.
 - [x] I have updated my "research objectives and accomplishments" file.
   - Research_Objectives_and_Accomplishments_Ryan_Caudillo.docx, in https://github.com/ryancaudillo/FS2026Report
