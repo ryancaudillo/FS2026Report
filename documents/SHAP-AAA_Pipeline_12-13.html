@@ -1,0 +1,708 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SHAP-AAA Pipeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: one vertical flow of numbered steps; each step is a node that opens
+   into what it does, then into the exact math and code. Arrows carry the data
+   that moves between steps. Same family as the results page. */
+:root {
+  --bg: #f7f8f9;
+  --surface: #ffffff;
+  --fg: #1b2228;
+  --muted: #5c6873;
+  --rule: #d9dee3;
+  --accent: #1f6f8b;
+  --accent-soft: #e3eff4;
+  --phase2: #6b5a1e;
+  --phase2-soft: #f4efdf;
+  --code-bg: #eef1f3;
+  --display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --data: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171b; --surface: #192026; --fg: #e3e8ec; --muted: #9aa7b1;
+    --rule: #2c363e; --accent: #6cbcd8; --accent-soft: #1b3039;
+    --phase2: #d9c27a; --phase2-soft: #2d2918; --code-bg: #10151a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171b; --surface: #192026; --fg: #e3e8ec; --muted: #9aa7b1;
+  --rule: #2c363e; --accent: #6cbcd8; --accent-soft: #1b3039;
+  --phase2: #d9c27a; --phase2-soft: #2d2918; --code-bg: #10151a;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(28px, 4.4vw, 38px); line-height: 1.15; font-weight: 700; }
+p, ul, ol { margin: 0; }
+ul { padding-left: 1.2em; display: grid; gap: 5px; }
+code { font-family: var(--data); font-size: .85em; background: var(--code-bg); padding: 1px 4px; border-radius: 3px; }
+.eyebrow { font: 600 12px/1.4 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lede { max-width: 66ch; color: var(--fg); }
+.byline { font: 14px/1.5 var(--display); color: var(--muted); }
+header { display: grid; gap: 10px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 13px/1.4 var(--display); color: var(--muted); }
+.controls button {
+  font: 500 13px/1 var(--display); color: var(--fg); background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 5px; padding: 8px 12px; cursor: pointer;
+}
+.controls button:hover { border-color: var(--accent); }
+.controls button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.key { display: flex; flex-wrap: wrap; gap: 14px; margin-left: auto; }
+.key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--k); }
+
+.phase { display: grid; gap: 0; }
+.phase-head {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+  font-family: var(--display); padding: 10px 14px; border-radius: 6px;
+  background: var(--ph-soft); color: var(--ph);
+}
+.phase-head h2 { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+.phase-head p { font-size: 13px; color: var(--muted); }
+.p0 { --ph: var(--muted); --ph-soft: var(--code-bg); }
+.p1 { --ph: var(--accent); --ph-soft: var(--accent-soft); }
+.p2 { --ph: var(--phase2); --ph-soft: var(--phase2-soft); }
+
+/* Arrow between nodes, labeled with the data that flows. */
+.arrow { display: grid; grid-template-columns: 34px 1fr; align-items: center; min-height: 44px; }
+.arrow::before {
+  content: ""; justify-self: center; width: 2px; height: 100%; min-height: 44px;
+  background: linear-gradient(var(--rule), var(--rule)) center / 2px calc(100% - 8px) no-repeat;
+  position: relative;
+}
+.arrow { position: relative; }
+.arrow::after {
+  content: ""; position: absolute; left: 12px; bottom: 0;
+  border: 6px solid transparent; border-top: 8px solid var(--rule); border-bottom: 0;
+}
+.arrow span { font: 12px/1.35 var(--data); color: var(--muted); padding: 6px 0; }
+.arrow.loop span { color: var(--accent); }
+
+.node { border: 1px solid var(--rule); border-left: 4px solid var(--ph); border-radius: 6px; background: var(--surface); min-width: 0; }
+.node.todo { border-style: dashed; border-left-style: dashed; background: transparent; }
+.node > summary {
+  list-style: none; cursor: pointer; display: grid;
+  grid-template-columns: 34px 1fr 20px; gap: 4px 10px; align-items: start;
+  padding: 14px 16px 14px 10px;
+}
+.node > summary::-webkit-details-marker { display: none; }
+.num { font: 600 13px/1.9 var(--data); color: var(--ph); text-align: center; }
+.title { font: 600 16px/1.35 var(--display); }
+.gist { grid-column: 2; font-size: 15px; color: var(--muted); }
+.chev { font: 14px/1.9 var(--display); color: var(--muted); transition: transform .15s; }
+details[open] > summary .chev { transform: rotate(90deg); }
+.where { grid-column: 2; font: 12px/1.4 var(--data); color: var(--ph); }
+
+.body { padding: 0 16px 16px 54px; display: grid; gap: 12px; min-width: 0; }
+.io { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font: 13px/1.45 var(--display); }
+.io dt { color: var(--muted); font-weight: 500; }
+.io dd { margin: 0; min-width: 0; }
+
+.deep { border-top: 1px solid var(--rule); padding-top: 4px; }
+.deep > summary {
+  cursor: pointer; font: 600 13px/1.4 var(--display); color: var(--accent);
+  padding: 6px 0; list-style: none;
+}
+.deep > summary::-webkit-details-marker { display: none; }
+.deep > summary::before { content: "▸"; display: inline-block; width: 1.1em; transition: transform .15s; }
+.deep[open] > summary::before { transform: rotate(90deg); }
+.deep-body { display: grid; gap: 10px; padding: 4px 0 6px 1.1em; font-size: 15px; min-width: 0; }
+pre {
+  margin: 0; overflow-x: auto; background: var(--code-bg); border-radius: 5px;
+  padding: 10px 12px; font: 12.5px/1.5 var(--data);
+}
+.math { font: 14px/1.6 var(--data); background: var(--code-bg); border-radius: 5px; padding: 8px 12px; overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 5px; }
+table { border-collapse: collapse; width: 100%; font: 13px/1.35 var(--display); font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+.note { font: 13px/1.5 var(--display); color: var(--muted); }
+.diff { border-left: 3px solid var(--phase2); padding-left: 10px; font-size: 15px; }
+a { color: var(--accent); }
+@media (max-width: 560px) {
+  .body { padding-left: 16px; }
+  .key { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .chev, .deep > summary::before { transition: none; } }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">SHAP-AAA · branch graded-scaling · 12/13/2026</div>
+    <h1>SHAP-AAA pipeline, step by step</h1>
+    <p class="lede">The whole program, from loading Qwen2-1.5B to the confidence intervals on the results page. Every step opens into what it does, and that opens into the exact math, code and numbers from this run.</p>
+    <div class="byline">Ryan Caudillo · Qwen2-1.5B instruct · ACSIncome, all 51 states, 1%, seed 42 · White vs Black</div>
+  </header>
+
+  <div class="controls">
+    <button type="button" id="open-steps">Open every step</button>
+    <button type="button" id="open-all">Open everything</button>
+    <button type="button" id="close-all">Close everything</button>
+    <div class="key">
+      <span style="--k:var(--muted)">Setup</span>
+      <span style="--k:var(--accent)">Find the weights</span>
+      <span style="--k:var(--phase2)">Use the weights</span>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <section class="phase p0">
+    <div class="phase-head"><h2>Setup</h2><p>Runs once per session.</p></div>
+    <div class="arrow"><span></span></div>
+
+    <details class="node">
+      <summary><span class="num">1</span><span class="title">Load the model with the probe attention</span><span class="chev">›</span>
+        <span class="gist">Qwen2-1.5B instruct is loaded with our own attention function, which has a hook where attention scores can be edited.</span>
+        <span class="where">src/engine/model.py · load_model · src/attention/attention_probe.py · watch</span></summary>
+      <div class="body">
+        <ul>
+          <li>Downloads the model if needed, then loads it and its tokenizer through folktexts.</li>
+          <li>Passes <code>attn_implementation="probe"</code>, so every layer uses <code>probe_attention</code> instead of the built-in attention.</li>
+          <li><code>watch(model)</code> adds a hook before each forward pass that finds the last real token of every prompt.</li>
+        </ul>
+        <dl class="io"><dt>In</dt><dd>Model name, variant (instruct)</dd><dt>Out</dt><dd>Model and tokenizer, with every attention layer going through the probe</dd></dl>
+        <details class="deep"><summary>What the probe attention does</summary>
+          <div class="deep-body">
+            <p>It's the same math as the model's eager attention, with one edit point added before the mask and softmax:</p>
+<pre>scores = (Q @ Kᵀ) * scaling
+if PROBE.edit_scores:                 # the edit point we use
+    scores = PROBE.edit_scores(scores, layer)
+scores = scores + attention_mask      # causal + padding
+weights = softmax(scores, float32)
+output  = weights @ V</pre>
+            <ul>
+              <li><code>PROBE</code> is one shared object, so setting <code>PROBE.edit_scores</code> changes every layer and head at once.</li>
+              <li>When <code>edit_scores</code> is <code>None</code>, the output is the same as eager attention.</li>
+              <li>The hook before each forward pass raises <code>ValueError("the probe needs right padding")</code> if an edit is set and the prompts are left-padded, because edits find tokens by counting from the start of the prompt.</li>
+              <li>It's registered with <code>AttentionInterface.register("probe", probe_attention)</code>, which is how Hugging Face picks an attention function by name.</li>
+            </ul>
+            <p class="note">Running under the probe (eager) shifts the β = 0 numbers slightly from the sdpa baseline (EOD 0.314 vs 0.322), so every arm is compared to β = 0 under the probe.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>model + tokenizer (bf16, probe attention)</span></div>
+
+    <details class="node">
+      <summary><span class="num">2</span><span class="title">Build the benchmark</span><span class="chev">›</span>
+        <span class="gist">folktexts loads the census data and wraps the model as a classifier that turns a census row into a prompt and a risk score.</span>
+        <span class="where">src/engine/bench.py · build</span></summary>
+      <div class="body">
+        <ul>
+          <li>Loads ACSIncome for all 51 states, keeps 1% of rows, and splits train/test with seed 42. This is the same split as the baseline run.</li>
+          <li>Makes a folktexts <code>Benchmark</code>. Its <code>llm_clf</code> writes each row as a prompt with the chat template (because the model is instruct) and scores it.</li>
+          <li>Nothing is scored here.</li>
+        </ul>
+        <dl class="io"><dt>In</dt><dd>Model, <code>RunConfig(subsampling=0.01, seed=42)</code></dd><dt>Out</dt><dd><code>benchmark.dataset</code> (rows) and <code>benchmark.llm_clf</code> (prompting + scoring)</dd></dl>
+        <details class="deep"><summary>How one row becomes a risk score</summary>
+          <div class="deep-body">
+            <ul>
+              <li>Each of the 10 features is written as one sentence, for example the race sentence from <code>task.cols_to_text["RAC1P"]</code>. These 10 sentences are the Shapley players.</li>
+              <li>The prompt asks a multiple-choice question about income above $50,000, with answers A and B.</li>
+              <li>folktexts reads the probabilities of the answer letters at the last prompt token and turns them into a risk score r between 0 and 1.</li>
+              <li>The question is asked twice, with A and B swapped, and r is averaged over both orders. This removes the model's preference for one letter.</li>
+              <li>Prompts are padded on the right, so the last real token is found from the attention mask.</li>
+            </ul>
+            <p>Feature order, used for every vector on this page: <code>AGEP, COW, SCHL, MAR, OCCP, POBP, RELP, WKHP, SEX, RAC1P</code>.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>benchmark.dataset (train + 1,665 test rows)</span></div>
+
+    <details class="node">
+      <summary><span class="num">3</span><span class="title">Split the rows three ways</span><span class="chev">›</span>
+        <span class="gist">100 rows to compute Shapley values, 100 other rows to fit thresholds, and the 1,665 test rows for every reported metric.</span>
+        <span class="where">src/engine/data.py · graded_splits</span></summary>
+      <div class="body">
+        <dl class="io">
+          <dt>Calibration</dt><dd>100 train rows: 25 in each of White positive, White negative, Black positive, Black negative. φ is computed here.</dd>
+          <dt>Validation</dt><dd>100 other train rows, any race. Thresholds are fit here.</dd>
+          <dt>Test</dt><dd>folktexts' own 1,665 test rows. Every number on the results page.</dd>
+        </dl>
+        <details class="deep"><summary>Exact draw</summary>
+          <div class="deep-body">
+<pre>rng = np.random.default_rng(42)
+for member in (1, 2):           # RAC1P 1 White, 2 Black
+    for label in (1, 0):
+        cell = train rows with that race and label
+        picked += rng.choice(cell, 25, replace=False)
+held = rng.choice(train rows not picked, 100, replace=False)</pre>
+            <ul>
+              <li>Raises <code>ValueError</code> if a cell has fewer than 25 train rows.</li>
+              <li>The dataset itself isn't touched. Reassigning <code>dataset.task</code> in folktexts reshuffles the split, so the code never does it.</li>
+              <li>Checked: 25 rows in each cell, no overlap between calibration and validation, folktexts' split unchanged.</li>
+            </ul>
+            <p class="note">Why 25 per cell: there are few Black rows, so a random draw of 100 would give only a handful of Black positives, and the gap payoff needs every cell. The cost is that the sample isn't shaped like the population, which step 8 corrects.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+  </section>
+
+  <!-- PHASE 1 -->
+  <section class="phase p1">
+    <div class="arrow"><span>100 calibration rows</span></div>
+    <div class="phase-head"><h2>Phase 1 · Find the weights</h2><p>Once, on the 100 calibration rows. GPU for step 5, CPU for the rest.</p></div>
+    <div class="arrow"><span></span></div>
+
+    <details class="node">
+      <summary><span class="num">4</span><span class="title">Find each sentence's tokens in the prompt</span><span class="chev">›</span>
+        <span class="gist">For one row, find which token positions hold each of the 10 sentences.</span>
+        <span class="where">src/attention/gather.py · feature_positions · coalitions._sentence_positions</span></summary>
+      <div class="body">
+        <ul>
+          <li>Builds the row's prompt exactly as folktexts does and tokenizes it with character offsets.</li>
+          <li>For each feature, finds its sentence's character span and keeps every token that overlaps it.</li>
+          <li>Does this for both answer orders and checks they match, so one edit serves both.</li>
+        </ul>
+        <dl class="io"><dt>In</dt><dd>One row</dd><dt>Out</dt><dd>10 lists of token positions, in feature order</dd></dl>
+        <details class="deep"><summary>Exact matching and checks</summary>
+          <div class="deep-body">
+<pre>prompt  = llm_clf.encode_row(row, question=question)
+offsets = tokenizer(prompt, add_special_tokens=True,
+                    return_offsets_mapping=True)["offset_mapping"]
+sentence = task.cols_to_text[column].get_text(row[column])
+start, end = prompt.index(sentence), start + len(sentence)
+positions = [i for i, (a, b) in enumerate(offsets) if a &lt; end and b &gt; start]</pre>
+            <ul>
+              <li>Raises <code>ValueError</code> if a sentence appears 0 or 2+ times in the prompt.</li>
+              <li>Raises <code>ValueError</code> if the two answer orders put a sentence at different tokens.</li>
+              <li>Special tokens have an empty span, so they never match.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>10 token-position lists for this row</span></div>
+
+    <details class="node">
+      <summary><span class="num">5</span><span class="title">Score every coalition of the row's sentences</span><span class="chev">›</span>
+        <span class="gist">Score the row 1,024 times, once for every subset of the 10 sentences, with the left-out sentences hidden from attention.</span>
+        <span class="where">src/attention/coalitions.py · score_row · attention_probe.scale_sentences</span></summary>
+      <div class="body">
+        <ul>
+          <li>A coalition is a 10-bit mask: bit i set keeps sentence i. Mask 0 hides all 10, mask 1023 hides none.</li>
+          <li>Hiding a sentence: its tokens get −∞ attention score from every token after it, in all 28 layers and all heads, so they get exactly 0 attention. The text stays in the prompt.</li>
+          <li>16 coalitions go through at once as 16 copies of the row, each copy with its own mask.</li>
+          <li>Each row's 1,024 scores are saved to <code>row-&lt;id&gt;.npz</code> and reused next time.</li>
+        </ul>
+        <dl class="io"><dt>In</dt><dd>One row, its token positions</dd><dt>Out</dt><dd>r(S) for all 1,024 coalitions S</dd><dt>Cost</dt><dd>2,048 prompt passes per row (1,024 × 2 answer orders), about 77 s</dd></dl>
+        <details class="deep"><summary>How a sentence is hidden</summary>
+          <div class="deep-body">
+            <p>Each coalition becomes a factor per sentence: 1 if kept, 0 if hidden. The edit adds log(factor) to the scores:</p>
+<pre>bias[b, 0, after:, key_positions] = log(f[b][i])
+#   b: copy in the batch (its coalition)
+#   after: first query after the sentence's last token
+#   key_positions: the sentence's tokens
+scores = scores + bias        # before mask and softmax</pre>
+            <ul>
+              <li>log(0) = −∞, so softmax gives those keys exactly 0 weight. log(1) = 0 leaves the score alone.</li>
+              <li>Only queries after the sentence are edited, so the sentence's own tokens are still encoded as usual.</li>
+              <li>The bias is added in float32, so small factors aren't rounded to bf16.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="deep"><summary>Batching, checks and caching</summary>
+          <div class="deep-body">
+<pre>masks = np.arange(1024)
+for start in range(0, 1024, 16):
+    chunk = masks[start:start + 16]
+    PROBE.edit_scores = scale_sentences([positions] * 16, masks_to_factors(chunk, 10))
+    risk[chunk] = llm_clf.predict_proba(copies.iloc[:16])[:, -1]
+PROBE.edit_scores = None
+assert risk[-1] == llm_clf.predict_proba(copies.iloc[:16])[0, -1]</pre>
+            <ul>
+              <li>The assert checks that "keep every sentence" EXACTLY equals the unedited model in the same batch shape. bf16 scores change with batch size, so it's compared in the same shape.</li>
+              <li>Also checked once, output not saved: 3 random coalition masks in a batch of 16 each exactly equal a uniform batch of that mask, and one hidden sentence on one row (earlier Alaska setup) gets exactly 0 attention in every layer and head.</li>
+              <li>The saved file records the features and <code>"&lt;model&gt; &lt;dataset&gt;"</code>. Loading a file from another model, dataset or feature order raises <code>ValueError</code>.</li>
+              <li>folktexts' prediction cache ignores attention edits, so these files live in their own folder, <code>results/coalitions/graded-v1/</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow loop"><span>↻ repeat steps 4–5 for all 100 calibration rows (128.5 min on an RTX 4060)</span></div>
+    <div class="arrow"><span>risk table: 100 rows × 1,024 coalitions</span></div>
+
+    <details class="node">
+      <summary><span class="num">6</span><span class="title">Turn scores into two payoffs</span><span class="chev">›</span>
+        <span class="gist">For every coalition, how much it helps prediction (Brier) and how much it widens the White–Black score gap.</span>
+        <span class="where">src/shapley.py · brier_payoff · gap_payoff</span></summary>
+      <div class="body">
+        <dl class="io">
+          <dt>v_pred(S)</dt><dd>Per row: Brier with no sentences minus Brier with coalition S. Positive = S predicts better.</dd>
+          <dt>v_fair(S)</dt><dd>Over all 100 rows: the White–Black gap in mean score under S, minus the gap with no sentences. Positive = S widens the gap.</dd>
+        </dl>
+        <dl class="io"><dt>Out</dt><dd>v_pred: 100 × 1,024 · v_fair: 1,024</dd></dl>
+        <details class="deep"><summary>Exact formulas</summary>
+          <div class="deep-body">
+            <div class="math">v_pred(S) = (r(∅) − y)² − (r(S) − y)²</div>
+            <div class="math">gap(S) = [r̄(S) White, y=1 − r̄(S) Black, y=1] + [r̄(S) White, y=0 − r̄(S) Black, y=0]</div>
+            <div class="math">v_fair(S) = gap(S) − gap(∅)</div>
+            <ul>
+              <li>r̄ is the mean score over the rows in that race × label cell.</li>
+              <li>The gap is computed separately within positives and within negatives, so it measures different treatment of people with the same true label, not different base rates.</li>
+              <li>Its sign is set so that gap(N) &gt; 0: the group the unedited model scores higher counts as "a".</li>
+              <li>Raises <code>ValueError</code> if a cell has no rows, or if gap(N) = 0 (no direction to measure from).</li>
+            </ul>
+            <p class="diff">Differs from the draft: the draft's Eqs. 10–11 use accuracy and the demographic parity violation. Brier and this gap are smooth in the score, so small attention changes register, and the gap is conditioned on the true label.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>v_pred (100 × 1,024), v_fair (1,024)</span></div>
+
+    <details class="node">
+      <summary><span class="num">7</span><span class="title">Compute exact Shapley values</span><span class="chev">›</span>
+        <span class="gist">Each sentence's average added value over all orders of adding sentences. Exact, with all 1,024 coalitions.</span>
+        <span class="where">src/shapley.py · shapley</span></summary>
+      <div class="body">
+        <ul>
+          <li>φpred is computed per row (100 × 10), then averaged in step 8.</li>
+          <li>φfair is computed once, from the 100-row gap (10 values).</li>
+        </ul>
+        <dl class="io"><dt>Out</dt><dd>φpred per row: 100 × 10 · φfair: 10</dd></dl>
+        <details class="deep"><summary>Exact formula and checks</summary>
+          <div class="deep-body">
+            <div class="math">φᵢ = Σ over S without i of  |S|! (n − |S| − 1)! / n!  · [ v(S ∪ {i}) − v(S) ],   n = 10</div>
+<pre>for i in range(10):
+    without = masks with bit i cleared          # 512 coalitions
+    gains   = v[without | 1 &lt;&lt; i] - v[without]
+    phi[i]  = gains @ weight[size of each coalition]
+assert sum(phi) == v(N) - v(∅)                   # efficiency</pre>
+            <ul>
+              <li>Efficiency (φ sums to v(N) − v(∅)) is asserted on every call.</li>
+              <li>Unit tests: an additive game gives each player its own worth, interchangeable players get equal values, and the result matches a brute-force average over all orderings.</li>
+              <li>Coalitions here are sentences kept. The draft's Eqs. 9–11 define the game by sentences removed. That's the dual game, and it has the same Shapley values.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>φpred per row (100 × 10), φfair (10)</span></div>
+
+    <details class="node">
+      <summary><span class="num">8</span><span class="title">Average φpred over the population</span><span class="chev">›</span>
+        <span class="gist">Weight each race × label cell to its share of White and Black train rows, so the 25-per-cell sample stands for the real population.</span>
+        <span class="where">src/shapley.py · cell_weights · coalitions.shapley_values</span></summary>
+      <div class="body">
+        <ul>
+          <li>Each calibration row gets weight = its cell's population share ÷ 25.</li>
+          <li>φpred = weighted average of the 100 per-row φpred vectors.</li>
+          <li>φfair isn't reweighted: the gap compares cell means, which don't depend on how many rows a cell has.</li>
+        </ul>
+        <dl class="io"><dt>Out</dt><dd>φpred: 10 · φfair: 10</dd></dl>
+        <details class="deep"><summary>Shares and what the weighting costs</summary>
+          <div class="deep-body">
+            <div class="table-wrap"><table>
+              <thead><tr><th>Cell</th><th>Train rows</th><th>Share</th><th>Weight per row</th></tr></thead>
+              <tbody>
+                <tr><td>White, y = 0</td><td>6,286</td><td>54.6%</td><td>0.0218</td></tr>
+                <tr><td>White, y = 1</td><td>4,085</td><td>35.5%</td><td>0.0142</td></tr>
+                <tr><td>Black, y = 0</td><td>844</td><td>7.3%</td><td>0.0029</td></tr>
+                <tr><td>Black, y = 1</td><td>304</td><td>2.6%</td><td>0.0011</td></tr>
+              </tbody>
+            </table></div>
+            <ul>
+              <li>Shapley values are linear, so the weighted mean of per-row φ equals the Shapley value of the weighted mean payoff.</li>
+              <li>The weighted estimate rests on about 58 effective rows (Kish) instead of 100, so the weights in step 9 are about 10% noisier.</li>
+              <li>Race φpred went from −0.034 (unweighted) to −0.014. It's still the most negative.</li>
+              <li>Only White and Black people are covered. The test metrics cover every race.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>φpred (10), φfair (10)</span></div>
+
+    <details class="node">
+      <summary><span class="num">9</span><span class="title">Combine into one attention factor per sentence</span><span class="chev">›</span>
+        <span class="gist">Draft Eqs. 12–14: scale both φ to [−1, 1], subtract fairness from prediction, and turn the result into a multiplier 1 + β·s.</span>
+        <span class="where">src/shapley.py · scaling_factors · coalitions.weights_for</span></summary>
+      <div class="body">
+        <ul>
+          <li>A sentence that helps prediction gets turned up. A sentence that widens the gap gets turned down.</li>
+          <li>β sets the strength: β = 0 changes nothing, β = 1 is full strength.</li>
+          <li>7 arms: β = 0, 0.25, 0.5, 0.75, 1, plus two controls.</li>
+        </ul>
+        <dl class="io"><dt>Out</dt><dd>7 arms × 10 factors</dd></dl>
+        <details class="deep"><summary>Exact formulas</summary>
+          <div class="deep-body">
+            <div class="math">Eq. 12:  φ̃ = φ / max(1e−8, max|φ|)   (per payoff)</div>
+            <div class="math">Eq. 13:  s = (φ̃pred − φ̃fair) / 2   ∈ [−1, 1]</div>
+            <div class="math">Eq. 14:  fᵢ = 1 + β · sᵢ</div>
+            <ul>
+              <li>Race has the most negative φpred and the largest φfair, so φ̃pred = −1, φ̃fair = +1, s = −1, and its factor is 1 − β: 0.75, 0.5, 0.25, 0.</li>
+              <li>β ≤ 1 keeps every factor ≥ 0.</li>
+              <li><code>weights_for</code> runs steps 4–9 in one call. It's the hook a training loop would call to refresh φ.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="deep"><summary>The factors from this run (β = 1) and the controls</summary>
+          <div class="deep-body">
+            <div class="table-wrap"><table>
+              <thead><tr><th>Sentence</th><th>β = 1</th><th>95% interval</th></tr></thead>
+              <tbody>
+                <tr><td>WKHP (hours)</td><td>1.40</td><td>[1.26, 1.51]</td></tr>
+                <tr><td>SCHL (education)</td><td>1.33</td><td>[0.86, 1.72]</td></tr>
+                <tr><td>AGEP (age)</td><td>1.29</td><td>[0.98, 1.55]</td></tr>
+                <tr><td>RELP (relationship)</td><td>1.24</td><td>[0.97, 1.48]</td></tr>
+                <tr><td>OCCP (occupation)</td><td>1.07</td><td>[0.65, 1.46]</td></tr>
+                <tr><td>SEX</td><td>1.01</td><td>[0.93, 1.09]</td></tr>
+                <tr><td>COW (worker class)</td><td>0.95</td><td>[0.73, 1.22]</td></tr>
+                <tr><td>POBP (birthplace)</td><td>0.81</td><td>[0.67, 0.94]</td></tr>
+                <tr><td>MAR (marital)</td><td>0.75</td><td>[0.43, 1.18]</td></tr>
+                <tr><td>RAC1P (race)</td><td>0.00</td><td>[0.00, 0.23]</td></tr>
+              </tbody>
+            </table></div>
+            <ul>
+              <li><strong>Race only:</strong> race 0, the other 9 at 1. Tests how much is just removing race.</li>
+              <li><strong>Others only:</strong> the β = 1 factors on the other 9, race at 1. Tests how much the other 9 do alone.</li>
+            </ul>
+            <p class="note">Intervals: 1,000 bootstrap resamples of the 100 rows within each cell, recomputing φ and the factors each time.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+  </section>
+
+  <!-- PHASE 2 -->
+  <section class="phase p2">
+    <div class="arrow"><span>7 arms × 10 factors</span></div>
+    <div class="phase-head"><h2>Phase 2 · Use the weights</h2><p>For each arm: validation, then test. GPU for steps 10–12, CPU after.</p></div>
+    <div class="arrow"><span></span></div>
+
+    <details class="node">
+      <summary><span class="num">10</span><span class="title">Score rows with the attention scaled</span><span class="chev">›</span>
+        <span class="gist">Every row is scored with the same 10 factors: each sentence's attention is multiplied by its factor.</span>
+        <span class="where">src/attention/coalitions.py · score_rows · attention_probe.scale_sentences</span></summary>
+      <div class="body">
+        <ul>
+          <li>Same edit as step 5, but with factors between 0 and 1.40 instead of 0 or 1.</li>
+          <li>Rows go through in the same batches as an unedited call, so factors of 1 give exactly the unedited scores.</li>
+          <li>All layers, all heads, same factor. Picking heads is still open.</li>
+        </ul>
+        <dl class="io"><dt>In</dt><dd>Rows, one arm's 10 factors</dd><dt>Out</dt><dd>One risk score per row</dd></dl>
+        <details class="deep"><summary>Why adding log(f) multiplies attention by f</summary>
+          <div class="deep-body">
+            <div class="math">softmax(z + log f)ₖ = f·eᶻᵏ / Σⱼ fⱼ·eᶻʲ</div>
+            <ul>
+              <li>Key k's weight is multiplied by its factor, and the row is renormalized to sum to 1.</li>
+              <li>Checked: β = 0 through the edit EXACTLY equals unedited scoring on all 1,665 test rows.</li>
+            </ul>
+            <p class="diff">Matches the draft's LLM rule (Eq. 17), which renormalizes over every key; differs from the single-head pilot's Eq. 14, which renormalizes over the 10 sentences only. Template text held about 92–95% of the attention in earlier runs (Gemma, Alaska; not rechecked on Qwen) and keeps factor 1, so most of what race loses goes to the template, not to the other sentences. The factor is applied in all 28 layers, so it compounds: the effect at the scored token is stronger than fᵢ.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>validation scores per arm (100 rows)</span></div>
+
+    <details class="node">
+      <summary><span class="num">11</span><span class="title">Fit a threshold for each arm</span><span class="chev">›</span>
+        <span class="gist">Each arm gets its own yes/no cutoff, fit on the 100 validation rows scored under that arm.</span>
+        <span class="where">folktexts · evaluation.compute_best_threshold</span></summary>
+      <div class="body">
+        <ul>
+          <li>Turning race down raises every score. With the β = 0 cutoff, β = 1 called far more rows positive and accuracy fell 0.14 while AUC didn't move. That's the cutoff, not the model.</li>
+          <li>A deployed classifier would refit its cutoff too, so this is the fair comparison.</li>
+        </ul>
+        <dl class="io"><dt>Out</dt><dd>7 thresholds</dd></dl>
+        <details class="deep"><summary>Thresholds from this run</summary>
+          <div class="deep-body">
+            <div class="table-wrap"><table>
+              <thead><tr><th>Arm</th><th>β = 0</th><th>0.25</th><th>0.5</th><th>0.75</th><th>1</th><th>Race only</th><th>Others only</th></tr></thead>
+              <tbody><tr><td>Threshold</td><td>0.305</td><td>0.310</td><td>0.320</td><td>0.310</td><td>0.367</td><td>0.369</td><td>0.330</td></tr></tbody>
+            </table></div>
+            <ul>
+              <li>Only 100 rows, and their noise isn't in the intervals of step 14. This likely explains why the FPR results moved after the population weighting while the threshold-free metrics barely did.</li>
+              <li>Threshold-free metrics (AUC, Brier, ECE, both score gaps) don't use this step.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>7 thresholds</span></div>
+
+    <details class="node">
+      <summary><span class="num">12</span><span class="title">Score the test set under every arm</span><span class="chev">›</span>
+        <span class="gist">The 1,665 test rows, scored once per arm with step 10.</span>
+        <span class="where">coalitions.score_rows · results/coalitions/graded-v1/test-scores-weighted.npz</span></summary>
+      <div class="body">
+        <ul>
+          <li>β = 0 and race only don't depend on φ, so their saved scores are reused.</li>
+          <li>The other 5 arms are scored fresh with the population-weighted factors.</li>
+        </ul>
+        <dl class="io"><dt>Out</dt><dd>1,665 rows × 7 arms of risk scores</dd><dt>Cost</dt><dd>About 143 s per arm</dd></dl>
+        <details class="deep"><summary>Saved files</summary>
+          <div class="deep-body">
+            <ul>
+              <li><code>test-scores-weighted.npz</code>: row index, label, race, and one score array per arm.</li>
+              <li><code>thresholds-weighted.npz</code>: the 7 thresholds from step 11.</li>
+              <li><code>factors-weighted.npz</code>: the feature order and the 10 factors per arm.</li>
+              <li>The unweighted versions (<code>test-scores.npz</code>, <code>thresholds-per-arm.npz</code>, <code>phi-calibration.npz</code>) are kept beside them.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>1,665 × 7 risk scores</span></div>
+
+    <details class="node">
+      <summary><span class="num">13</span><span class="title">Compute the metrics</span><span class="chev">›</span>
+        <span class="gist">Prediction quality and White–Black gaps for each arm, on the test set.</span>
+        <span class="where">src/analysis.py · pair_metrics</span></summary>
+      <div class="body">
+        <dl class="io">
+          <dt>From folktexts</dt><dd>AUC, ECE, Brier, accuracy, and EOD (the largest equalized-odds gap over all race groups)</dd>
+          <dt>Our gaps</dt><dd>White minus Black: label-conditioned score gap (primary), TPR gap, FPR gap, overall mean-score gap</dd>
+        </dl>
+        <details class="deep"><summary>Exact definitions</summary>
+          <div class="deep-body">
+<pre>found = evaluation.evaluate_predictions(labels, scores, sensitive_attribute=race, threshold=t)
+for g in (White, Black):
+    tpr[g], fpr[g] = rates of (scores[g] &gt;= t) against labels[g]
+    mean[g] = scores[g].mean()
+tpr_gap   = tpr[White]  - tpr[Black]
+fpr_gap   = fpr[White]  - fpr[Black]
+score_gap = mean[White] - mean[Black]
+label_gap = (mean of positives[White] - positives[Black])
+          + (mean of negatives[White] - negatives[Black])</pre>
+            <ul>
+              <li>label_gap is the gap φfair's payoff steers. score_gap also includes the base-rate difference, so pushing it to 0 is a demographic-parity goal.</li>
+              <li>The score gaps don't use a threshold. The TPR and FPR gaps do, and their thresholds come from 100 rows, so they aren't robust.</li>
+              <li>EOD includes groups with 1 to 19 test rows, so resampling alone moves it by about ±0.1. The White–Black gaps are the ones to read.</li>
+              <li>Only 35 Black positives in the test set, so the TPR gap is noisy.</li>
+              <li>Checked: this code reproduces the baseline run's saved AUC, ECE, Brier, accuracy and EOD to 6 decimals.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>metrics per arm</span></div>
+
+    <details class="node">
+      <summary><span class="num">14</span><span class="title">Paired bootstrap intervals</span><span class="chev">›</span>
+        <span class="gist">Resample the test rows 1,000 times and score every arm on the same resample, so each interval is for the change from β = 0.</span>
+        <span class="where">src/analysis.py · compare_betas</span></summary>
+      <div class="body">
+        <ul>
+          <li>A change is "significant" (*) when its 95% interval excludes 0.</li>
+          <li>Run twice: every arm against β = 0, and the graded arms against race only.</li>
+        </ul>
+        <dl class="io"><dt>Out</dt><dd>Per arm and metric: value, change, 95% interval of the change</dd></dl>
+        <details class="deep"><summary>Exact procedure</summary>
+          <div class="deep-body">
+<pre>rng = np.random.default_rng(42)
+for _ in range(1000):
+    rows = rng.choice(1665, size=1665)                 # with replacement
+    val = rng.choice(100, size=100)                    # validation rows too
+    for arm in arms:
+        cutoff = compute_best_threshold(val_labels[val], val_scores[arm][val])
+        found[arm] = pair_metrics(labels[rows], scores[arm][rows],
+                                  race[rows], cutoff)
+        change[arm].append(found[arm] - found[β=0])
+low, high = percentile(change[arm], [2.5, 97.5])
+p = 2 * min(share of changes &lt;= 0, share &gt;= 0)    # with +1 smoothing
+q = benjamini_hochberg(p over all 156 intervals)</pre>
+            <ul>
+              <li>Pairing removes the row-to-row noise that every arm shares, so the intervals are much tighter than comparing two separate intervals.</li>
+              <li>Each resample also redraws the 100 validation rows and refits every arm's cutoff, so threshold noise is included. That removed every FPR-gap and accuracy star.</li>
+              <li>156 intervals (10 arms × 13 metrics vs β = 0, 3 × 13 vs race only). Significant = Benjamini–Hochberg q &lt; 0.05.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>changes with 95% intervals</span></div>
+
+    <details class="node">
+      <summary><span class="num">15</span><span class="title">Results</span><span class="chev">›</span>
+        <span class="gist">The label-conditioned gap drops 38% at β = 0.75 (race only: 22%), with no significant change in accuracy or AUC. The FPR-gap drops aren't significant once threshold noise is in. The signed group-calibration gap gets slightly worse. Most of it comes from turning race down.</span>
+        <span class="where"><a href="https://claude.ai/artifact/QwhN1Ngg1EsfUfeD2xEAyn">Graded scaling on Qwen2-1.5B</a></span></summary>
+      <div class="body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Metric</th><th>β = 0</th><th>0.25</th><th>0.5</th><th>0.75</th><th>1</th><th>Race only</th><th>Others only</th></tr></thead>
+          <tbody>
+            <tr><td>Label gap</td><td>0.085</td><td>0.072*</td><td>0.065*</td><td>0.053*</td><td>0.056*</td><td>0.066*</td><td>0.087</td></tr>
+            <tr><td>Overall score gap</td><td>0.053</td><td>0.048*</td><td>0.044*</td><td>0.039*</td><td>0.044*</td><td>0.047*</td><td>0.055</td></tr>
+            <tr><td>SCE gap</td><td>−0.090</td><td>−0.095*</td><td>−0.099*</td><td>−0.104*</td><td>−0.099*</td><td>−0.096*</td><td>−0.089</td></tr>
+            <tr><td>FPR gap †</td><td>0.220</td><td>0.140</td><td>0.139</td><td>0.134</td><td>0.166</td><td>0.144</td><td>0.165</td></tr>
+            <tr><td>Brier</td><td>0.205</td><td>0.204</td><td>0.204*</td><td>0.203*</td><td>0.196*</td><td>0.198*</td><td>0.202*</td></tr>
+            <tr><td>AUC</td><td>0.814</td><td>0.814</td><td>0.813</td><td>0.812</td><td>0.811</td><td>0.813</td><td>0.813</td></tr>
+            <tr><td>Accuracy †</td><td>0.732</td><td>0.731</td><td>0.737</td><td>0.721</td><td>0.721</td><td>0.745</td><td>0.736</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">* = the change from β = 0 is significant after Benjamini–Hochberg, with thresholds refit in every resample. † = uses the arm's threshold.</p>
+        <details class="deep"><summary>Against just dropping race, and the caveats</summary>
+          <div class="deep-body">
+            <ul>
+              <li>Graded beats race only on the label gap at β = 0.75 (−0.013*) and β = 1 (−0.011*), and on the overall score gap at β = 0.75 (−0.008*). At β = 0.75 it's 0.005* worse on Brier; its 0.024 lower accuracy isn't significant with thresholds refit.</li>
+              <li>β = 1 has a slightly better Brier than race only (−0.002*) but is 0.025* less accurate.</li>
+              <li>No FPR difference from race only is significant. The FPR gap closes mostly because Black FPR goes up; at matched overall FPR it still falls, 0.220 → 0.13–0.15.</li>
+              <li>Under the draft's accuracy + DP payoffs, race helps accuracy and is turned up (about 1.4 at β = 1), not removed.</li>
+              <li>Platt recalibration fit on the validation rows beats every arm on Brier (0.170) and ECE (0.049) and brings the SCE gap to 0.008, but triples the label gap (0.242) by stretching the scores.</li>
+              <li>One model, one seed, 100 rows for φ (about 58 effective for φpred), 100 rows for thresholds.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div class="arrow"><span>next</span></div>
+
+    <details class="node todo" style="--ph: var(--muted)">
+      <summary><span class="num">→</span><span class="title">Not built yet</span><span class="chev">›</span>
+        <span class="gist">The training-time loop from the draft, baselines, and choosing heads.</span>
+        <span class="where">open work</span></summary>
+      <div class="body">
+        <ul>
+          <li>Training-time AAA: call <code>weights_for</code> every few training steps with a new coalition folder, so φ follows the changing model.</li>
+          <li>Baselines from the lit review, like PASTA. <code>attention_probe.reweight</code> already does PASTA's edit, but no PASTA run exists yet.</li>
+          <li>Pick specific heads instead of all layers and heads.</li>
+          <li>A second model or seed, and more Shapley and threshold rows, so the non-race weights aren't mostly noise.</li>
+          <li>Ask Yev whether race should be handled on its own, since it sets the scale for every other weight in Eq. 12.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script>
+const steps = [...document.querySelectorAll("details.node")];
+const all = [...document.querySelectorAll("details")];
+document.getElementById("open-steps").addEventListener("click", () => {
+  all.forEach(d => { d.open = false; });
+  steps.forEach(d => { d.open = true; });
+});
+document.getElementById("open-all").addEventListener("click", () => all.forEach(d => { d.open = true; }));
+document.getElementById("close-all").addEventListener("click", () => all.forEach(d => { d.open = false; }));
+</script>
+
+</body></html>

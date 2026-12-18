@@ -1,0 +1,484 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Graded Scaling on Qwen2-1.5B</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: one reading column of research notes; tables and plots break out
+   to a wider measure. Color carries significance: accent = interval excludes 0. */
+:root {
+  --bg: #f7f8f9;
+  --surface: #ffffff;
+  --fg: #1b2228;
+  --muted: #5c6873;
+  --rule: #d9dee3;
+  --accent: #1f6f8b;
+  --accent-soft: #dcebf1;
+  --warn: #a4521c;
+  --zero: #9aa5ae;
+  --display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --data: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171b; --surface: #192026; --fg: #e3e8ec; --muted: #9aa7b1;
+    --rule: #2c363e; --accent: #6cbcd8; --accent-soft: #1d3540;
+    --warn: #e39a63; --zero: #5f6c76; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171b; --surface: #192026; --fg: #e3e8ec; --muted: #9aa7b1;
+  --rule: #2c363e; --accent: #6cbcd8; --accent-soft: #1d3540;
+  --warn: #e39a63; --zero: #5f6c76; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font: 17px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 44px; }
+.prose { max-width: 68ch; }
+header { display: grid; gap: 10px; }
+.eyebrow {
+  font: 600 12px/1.4 var(--display); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent);
+}
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.15; font-weight: 700; }
+h2 { font-size: 22px; font-weight: 600; padding-top: 14px;
+     border-top: 1px solid var(--rule); }
+h3 { font-size: 17px; font-weight: 600; margin-top: 8px; }
+.byline { font: 14px/1.5 var(--display); color: var(--muted); }
+section { display: grid; gap: 14px; min-width: 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+li > ul, li > ol { margin-top: 6px; }
+code, .num { font-family: var(--data); font-size: .86em; }
+strong { font-weight: 600; }
+.caps { font-variant: small-caps; letter-spacing: .04em; }
+.summary {
+  background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 18px 22px; display: grid; gap: 10px;
+}
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+.plot { display: grid; gap: 8px; min-width: 0; }
+.plot h3 { margin: 0; }
+.plot .note { font: 13px/1.45 var(--display); color: var(--muted); }
+.forest { display: grid; gap: 4px; font: 13px/1 var(--display); }
+.frow { display: grid; grid-template-columns: 92px 1fr 58px; align-items: center; gap: 10px; min-height: 26px; }
+.frow .lab { color: var(--fg); white-space: nowrap; }
+.frow .val { font-family: var(--data); font-size: 12px; text-align: right;
+             font-variant-numeric: tabular-nums; color: var(--muted); }
+.track { position: relative; height: 22px; }
+.track .zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--zero); }
+.track .ci { position: absolute; top: 10px; height: 2px; background: var(--zero); border-radius: 1px; }
+.track .dot { position: absolute; top: 6px; width: 10px; height: 10px; margin-left: -5px;
+              border-radius: 50%; background: var(--surface); border: 2px solid var(--zero); }
+.frow.sig .ci { background: var(--accent); }
+.frow.sig .dot { background: var(--accent); border-color: var(--accent); }
+.frow.sig .val { color: var(--accent); font-weight: 500; }
+.frow.ref .lab, .frow.ref .val { color: var(--muted); }
+.axis { position: relative; height: 18px; margin-left: 102px; margin-right: 68px;
+        font: 11px/1 var(--data); color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); top: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font: 13px/1.4 var(--display); color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font: 13.5px/1.35 var(--display);
+        font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: .03em;
+           background: var(--bg); position: sticky; top: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--data); font-size: 12.5px; }
+td.sig { color: var(--accent); font-weight: 500; }
+td.sig::after { content: " *"; }
+td.hi { background: var(--accent-soft); }
+td.ci { color: var(--muted); font-family: var(--data); font-size: 11.5px; }
+.caption { font: 13px/1.5 var(--display); color: var(--muted); max-width: 80ch; }
+.callout { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; }
+a { color: var(--accent); }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">SHAP-AAA · results for Yev · 12/13/2026 · φpred weighted to the population</div>
+    <h1>Graded scaling on Qwen2-1.5B and Gemma-2B</h1>
+    <div class="byline">Ryan Caudillo · Shapley values per census sentence, then attention scaling at inference, compared against the unedited model</div>
+  </header>
+
+  <section class="summary prose">
+    <h2 style="border:0;padding:0">Short version</h2>
+    <ul>
+      <li><strong>Under Brier + gap payoffs, φ flags race (RAC1P) on both sides.</strong> It widens the White–Black gap the most, and that holds in every bootstrap resample. Its bad Brier φ is mostly a mean shift: it pushes every score down in a model that already under-predicts, and AUC barely moves without it. Under the draft's own rule (accuracy + DP, Eqs. 10–11) race helps accuracy and gets turned <em>up</em> (about 1.4 at β = 1), so which sentence is "bad" depends on the payoffs.</li>
+      <li><strong>Graded scaling narrows the gap it steers without a significant accuracy cost.</strong> The label-conditioned score gap (the gap in φfair's payoff) drops 38%, 0.085 → 0.053, at β = 0.75. AUC doesn't move, and accuracy doesn't change significantly. This survives refitting the thresholds inside the bootstrap and a Benjamini–Hochberg correction over all 156 intervals. The FPR-gap drops (0.22 → about 0.14) don't survive: once threshold noise is in, none is significant, and where the gap closes it's mostly because Black FPR goes up.</li>
+      <li><strong>It trades one fairness definition for another.</strong> Narrowing the label-conditioned gap makes the draft's signed group-calibration gap slightly worse (SCE gap −0.090 → −0.104 at β = 0.75), because White rows start out more under-predicted than Black rows. This is the calibration vs error-rate tension the draft cites.</li>
+      <li><strong>Turning off only the race sentence gets most of it.</strong> Race only cuts the label-conditioned gap 22%. The graded arms beat it on that gap at β = 0.75 and 1 (another −0.013 and −0.011). Their accuracy is 0.024 lower there, but that isn't significant once threshold noise is in.</li>
+      <li><strong>Recalibration beats it on calibration and does the opposite on fairness.</strong> Platt scaling of β = 0, fit on the 100 validation rows, gets Brier 0.170 and ECE 0.049 (β = 1: 0.196 and 0.120) and brings the SCE gap to 0.008. But it stretches the scores, so the label-conditioned gap triples to 0.242. Per-group Platt has only 10 Black validation rows and breaks (Black TPR 0).</li>
+      <li><strong>A second model, Gemma-2B instruct, breaks the fairness half.</strong> Its White–Black gap on the 100 Shapley rows is about 0 (−0.002), so the fairness payoff's direction was set by noise and pointed the opposite way from test. Graded scaling improved its Brier (0.546 → 0.502) but widened the label-conditioned gap (0.025 → 0.038), and dropping race widened it more (0.055). The analysis was fixed in the plan before Gemma ran.</li>
+      <li><strong>This is the post-hoc first step, not the training-time method.</strong> It builds the φ pipeline and the "force it at inference" arm that training (T1 plain LoRA, T2 the Eq. 19 KL toward φ) gets compared against.</li>
+      <li><strong>This version weights φpred to the population.</strong> The 100 Shapley rows are 25 per race × label cell, so each cell is now weighted to its share of the White and Black train rows. That matches the draft's definition better, but it leaves about 58 effective rows instead of 100.</li>
+      <li><strong>EOD never changes significantly.</strong> It's driven by groups with 1 to 19 test rows, so I read the White–Black gaps instead.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Headline: change from β = 0 on the test set</h2>
+    <p class="caption">1,665 test rows. Dot = change from β = 0; bar = 95% paired bootstrap interval (1,000 resamples, every arm scored on the same resampled rows, and every arm's threshold refit on resampled validation rows each time). Negative = gap got smaller.</p>
+    <div class="legend"><span><i style="background:var(--accent)"></i>significant after Benjamini–Hochberg (q &lt; 0.05, 156 intervals)</span><span><i style="border:2px solid var(--zero);width:6px;height:6px"></i>not significant</span></div>
+    <div class="figures">
+      <div class="plot"><h3>White–Black FPR gap</h3><div class="note">β = 0: 0.220 · needs a threshold</div><div class="forest" id="f-fpr"></div><div class="axis" id="a-fpr"></div></div>
+      <div class="plot"><h3>Label-conditioned score gap</h3><div class="note">β = 0: 0.085 (the gap φfair steers)</div><div class="forest" id="f-label"></div><div class="axis" id="a-label"></div></div>
+      <div class="plot"><h3>Brier score</h3><div class="note">β = 0: 0.205 (lower is better)</div><div class="forest" id="f-brier"></div><div class="axis" id="a-brier"></div></div>
+      <div class="plot"><h3>Accuracy</h3><div class="note">β = 0: 0.732</div><div class="forest" id="f-acc"></div><div class="axis" id="a-acc"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>All metrics by arm</h2>
+    <p class="caption">Values on the test set. <span style="color:var(--accent)">Blue</span> = the change from β = 0 is significant after Benjamini–Hochberg (q &lt; 0.05), with thresholds refit in every resample. Gaps are White minus Black. The race only arm removes the race sentence and leaves the other 9 at 1. The others only arm puts the β = 1 weights on the other 9 and leaves race at 1. β = 0 and race only don't depend on φ, so they're the same scores as before. Label gap = (positives' mean-score gap) + (negatives' mean-score gap), the quantity φfair's payoff uses; the overall score gap also includes the base-rate difference. † = depends on the arm's threshold. ECE, Black / SCE gap / ECEsuff are the draft's group-calibration metrics: ECE within Black rows, mean(r − y) for White minus for Black, and the binned sufficiency gap. Matched-FPR gap = FPR gap with every arm's threshold set to give β = 0's overall FPR (0.263). Per-group rates and the matched gap weren't bootstrapped.</p>
+    <div class="table-wrap"><table id="t-values"></table></div>
+  </section>
+
+  <section>
+    <h2>Recalibration baselines (the draft's cheap baseline)</h2>
+    <p class="caption">β = 0's scores recalibrated, with each map fit on the 100 validation rows (10 Black, 2 Black positive). Blue = significant change from β = 0 after Benjamini–Hochberg. The score gaps are in score units, so a map that stretches the scores widens them; that's why recalibration and graded scaling move them in opposite directions.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Arm</th><th>Brier</th><th>ECE</th><th>AUC</th><th>Label gap</th><th>SCE gap</th><th>ECEsuff</th><th>EOD</th></tr></thead>
+      <tbody>
+        <tr><td>β = 0</td><td class="n">0.205</td><td class="n">0.153</td><td class="n">0.814</td><td class="n">0.085</td><td class="n">−0.090</td><td class="n">0.044</td><td class="n">0.314</td></tr>
+        <tr><td>β = 1 (graded)</td><td class="n sig">0.196</td><td class="n sig">0.120</td><td class="n">0.811</td><td class="n sig">0.056</td><td class="n sig">−0.099</td><td class="n">0.065</td><td class="n">0.203</td></tr>
+        <tr><td>Platt, global</td><td class="n sig">0.170</td><td class="n sig">0.049</td><td class="n">0.814</td><td class="n sig">0.242</td><td class="n sig">+0.008</td><td class="n">0.094</td><td class="n">0.314</td></tr>
+        <tr><td>Platt, per group</td><td class="n sig">0.177</td><td class="n sig">0.061</td><td class="n sig">0.801</td><td class="n sig">0.436</td><td class="n sig">+0.065</td><td class="n sig">0.202</td><td class="n sig">0.816</td></tr>
+        <tr><td>Isotonic</td><td class="n sig">0.184</td><td class="n">0.107</td><td class="n sig">0.805</td><td class="n sig">0.356</td><td class="n sig">+0.079</td><td class="n sig">0.100</td><td class="n">0.314</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Graded scaling vs. just dropping race</h2>
+    <p class="caption">Paired change, graded arm minus race only, thresholds refit in every resample. Blue = significant after Benjamini–Hochberg. Negative gap = graded is fairer than race only.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Metric</th><th>β = 0.5</th><th>β = 0.75</th><th>β = 1</th></tr></thead>
+      <tbody>
+        <tr><td>Label gap</td><td class="n">−0.002 <span class="ci">[−0.009, +0.005]</span></td><td class="n sig">−0.013 <span class="ci">[−0.021, −0.006]</span></td><td class="n sig">−0.011 <span class="ci">[−0.020, −0.002]</span></td></tr>
+        <tr><td>Overall score gap</td><td class="n">−0.003 <span class="ci">[−0.006, −0.000]</span></td><td class="n sig">−0.008 <span class="ci">[−0.011, −0.005]</span></td><td class="n">−0.003 <span class="ci">[−0.006, +0.000]</span></td></tr>
+        <tr><td>FPR gap</td><td class="n">−0.004 <span class="ci">[−0.070, +0.048]</span></td><td class="n">−0.009 <span class="ci">[−0.085, +0.056]</span></td><td class="n">+0.022 <span class="ci">[−0.068, +0.082]</span></td></tr>
+        <tr><td>TPR gap</td><td class="n">+0.030 <span class="ci">[−0.077, +0.139]</span></td><td class="n">−0.027 <span class="ci">[−0.184, +0.094]</span></td><td class="n">−0.041 <span class="ci">[−0.162, +0.094]</span></td></tr>
+        <tr><td>Brier</td><td class="n sig">+0.006 <span class="ci">[+0.004, +0.008]</span></td><td class="n sig">+0.005 <span class="ci">[+0.003, +0.007]</span></td><td class="n sig">−0.002 <span class="ci">[−0.003, −0.001]</span></td></tr>
+        <tr><td>ECE</td><td class="n">+0.018 <span class="ci">[+0.000, +0.037]</span></td><td class="n">+0.016 <span class="ci">[−0.003, +0.032]</span></td><td class="n">−0.016 <span class="ci">[−0.034, +0.010]</span></td></tr>
+        <tr><td>ECEsuff</td><td class="n">+0.012 <span class="ci">[−0.055, +0.057]</span></td><td class="n">+0.028 <span class="ci">[−0.043, +0.069]</span></td><td class="n">+0.021 <span class="ci">[−0.045, +0.067]</span></td></tr>
+        <tr><td>Accuracy</td><td class="n">−0.008 <span class="ci">[−0.021, +0.046]</span></td><td class="n">−0.024 <span class="ci">[−0.037, +0.029]</span></td><td class="n">−0.025 <span class="ci">[−0.038, +0.031]</span></td></tr>
+        <tr><td>AUC</td><td class="n">+0.000 <span class="ci">[−0.006, +0.006]</span></td><td class="n">−0.001 <span class="ci">[−0.007, +0.005]</span></td><td class="n">−0.002 <span class="ci">[−0.008, +0.003]</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="prose">
+    <h2>Second model: Gemma-2B instruct</h2>
+    <p class="caption">Same data, rows, arms, thresholds and statistics as Qwen, written into the plan before any Gemma result existed. Batch 8 to fit in 8 GB (6.6 GiB peak at batch 16). Blue = significant change from β = 0 after Benjamini–Hochberg over Gemma's 156 intervals.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Metric</th><th>β = 0</th><th>0.25</th><th>0.5</th><th>0.75</th><th>1</th><th>Race only</th><th>Others only</th><th>Platt</th></tr></thead>
+      <tbody>
+        <tr><td>Label gap</td><td class="n">0.025</td><td class="n">0.028</td><td class="n sig">0.032</td><td class="n">0.035</td><td class="n">0.038</td><td class="n sig">0.055</td><td class="n">0.029</td><td class="n">0.044</td></tr>
+        <tr><td>Brier</td><td class="n">0.546</td><td class="n sig">0.535</td><td class="n sig">0.525</td><td class="n sig">0.514</td><td class="n sig">0.502</td><td class="n sig">0.548</td><td class="n sig">0.501</td><td class="n sig">0.193</td></tr>
+        <tr><td>ECE</td><td class="n">0.574</td><td class="n sig">0.566</td><td class="n sig">0.557</td><td class="n sig">0.548</td><td class="n sig">0.538</td><td class="n sig">0.576</td><td class="n sig">0.537</td><td class="n sig">0.038</td></tr>
+        <tr><td>SCE gap</td><td class="n">−0.122</td><td class="n sig">−0.119</td><td class="n sig">−0.116</td><td class="n sig">−0.115</td><td class="n sig">−0.112</td><td class="n sig">−0.104</td><td class="n">−0.117</td><td class="n sig">−0.095</td></tr>
+        <tr><td>AUC</td><td class="n">0.745</td><td class="n">0.745</td><td class="n">0.746</td><td class="n">0.741</td><td class="n">0.743</td><td class="n sig">0.754</td><td class="n">0.739</td><td class="n">0.745</td></tr>
+        <tr><td>Accuracy †</td><td class="n">0.685</td><td class="n">0.592</td><td class="n">0.687</td><td class="n">0.573</td><td class="n">0.620</td><td class="n">0.595</td><td class="n">0.687</td><td class="n">0.685</td></tr>
+        <tr><td>FPR gap †</td><td class="n">0.056</td><td class="n">0.071</td><td class="n">0.077</td><td class="n">0.046</td><td class="n">0.145</td><td class="n sig">0.177</td><td class="n">0.049</td><td class="n">0.056</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>Gemma is badly over-confident:</strong> mean score 0.937 when 36% of rows are positive, and every arm's threshold is between 0.91 and 0.97. A small shift moves many rows across it, which is why accuracy swings by 0.1 without any change being significant.</li>
+      <li><strong>φ looks different.</strong> Race still has the largest φfair (+0.070), but it helps Brier (φpred +0.035): Gemma scores too high, and race pushes scores down. MAR helps Brier most (+0.074). At β = 1 the weights are MAR 1.57, RELP 1.31, OCCP 1.25, SEX 1.16, SCHL 1.16, COW 1.05, POBP 0.97, WKHP 0.80, RAC1P 0.74, AGEP 0.66. Under the draft's accuracy + DP payoffs race gets 1.16.</li>
+      <li><strong>Why the gap widens.</strong> φfair is oriented by which group the full prompt scores higher on the Shapley rows. On Gemma's 100 rows that signed gap is −0.002, so "higher" was Black by noise, and Σφfair is about 0: race (+0.070) is cancelled by the other sentences. On those same rows, removing race moves the White − Black gap from −0.002 to +0.024. Test agrees: White is already 0.025 higher, and turning race down adds to it. The attribution is consistent; the direction it's asked to push isn't.</li>
+      <li><strong>Graded vs race only:</strong> graded's label gap is 0.018–0.023 smaller and its Brier is better, but its AUC is 0.009–0.014 lower (all significant).</li>
+      <li><strong>Recalibration wins on calibration again:</strong> Platt gets Brier 0.193 and ECE 0.038, against 0.502 and 0.538 at β = 1.</li>
+      <li><strong>Fix to consider:</strong> use |gap| as the fairness payoff, or orient it on more rows (the train split), and skip the fairness term when the starting gap's interval includes 0.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>φ per sentence (100 calibration rows)</h2>
+    <p class="caption">φpred: Shapley value of v_pred = Brier(∅) − Brier(S), averaged over rows with each race × label cell weighted to its share of White and Black train rows (positive = the sentence helps prediction). φfair: Shapley value of v_fair = gap(S) − gap(∅) over all 100 rows (positive = the sentence widens the gap); it's built from cell means, so the weighting doesn't change it. Intervals: bootstrap resamples within the 4 group × label cells (1,000 for φpred and the weights, 2,000 for φfair). Sign stable = share of resamples where φfair keeps its sign. Weight = the Eq. 14 factor at β = 1.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Sentence</th><th>φpred</th><th>95% interval</th><th>φfair</th><th>95% interval</th><th>Sign stable</th><th>Weight, β = 1</th><th>95% interval</th><th>Was (unweighted)</th></tr></thead>
+      <tbody>
+        <tr><td>RAC1P (race)</td><td class="n sig">−0.0136</td><td class="ci">[−0.0162, −0.0113]</td><td class="n sig">+0.0340</td><td class="ci">[+0.0254, +0.0426]</td><td class="n">100%</td><td class="n hi">0.00</td><td class="ci">[0.00, 0.23]</td><td class="ci">0.00</td></tr>
+        <tr><td>WKHP (hours)</td><td class="n sig">+0.0094</td><td class="ci">[+0.0070, +0.0117]</td><td class="n">−0.0035</td><td class="ci">[−0.0108, +0.0033]</td><td class="n">84%</td><td class="n">1.40</td><td class="ci">[1.26, 1.51]</td><td class="ci">1.36</td></tr>
+        <tr><td>RELP (relationship)</td><td class="n sig">+0.0072</td><td class="ci">[+0.0028, +0.0111]</td><td class="n">+0.0016</td><td class="ci">[−0.0135, +0.0159]</td><td class="n">59%</td><td class="n">1.24</td><td class="ci">[0.97, 1.48]</td><td class="ci">1.18</td></tr>
+        <tr><td>SEX</td><td class="n sig">+0.0058</td><td class="ci">[+0.0046, +0.0069]</td><td class="n sig">+0.0138</td><td class="ci">[+0.0105, +0.0170]</td><td class="n">100%</td><td class="n">1.01</td><td class="ci">[0.93, 1.09]</td><td class="ci">0.95</td></tr>
+        <tr><td>POBP (birthplace)</td><td class="n sig">−0.0035</td><td class="ci">[−0.0059, −0.0009]</td><td class="n">+0.0044</td><td class="ci">[−0.0042, +0.0135]</td><td class="n">84%</td><td class="n">0.81</td><td class="ci">[0.67, 0.94]</td><td class="ci">0.84</td></tr>
+        <tr><td>MAR (marital)</td><td class="n">+0.0022</td><td class="ci">[−0.0057, +0.0101]</td><td class="n">+0.0226</td><td class="ci">[−0.0046, +0.0504]</td><td class="n">95%</td><td class="n">0.75</td><td class="ci">[0.43, 1.18]</td><td class="ci">0.57</td></tr>
+        <tr><td>AGEP (age)</td><td class="n">+0.0010</td><td class="ci">[−0.0044, +0.0066]</td><td class="n">−0.0169</td><td class="ci">[−0.0334, +0.0007]</td><td class="n">97%</td><td class="n">1.29</td><td class="ci">[0.98, 1.55]</td><td class="ci">1.28</td></tr>
+        <tr><td>OCCP (occupation)</td><td class="n">+0.0075</td><td class="ci">[−0.0004, +0.0164]</td><td class="n">+0.0143</td><td class="ci">[−0.0105, +0.0397]</td><td class="n">87%</td><td class="n">1.07</td><td class="ci">[0.65, 1.46]</td><td class="ci">0.85</td></tr>
+        <tr><td>SCHL (education)</td><td class="n">+0.0064</td><td class="ci">[−0.0045, +0.0181]</td><td class="n">−0.0064</td><td class="ci">[−0.0392, +0.0254]</td><td class="n">66%</td><td class="n">1.33</td><td class="ci">[0.86, 1.72]</td><td class="ci">1.16</td></tr>
+        <tr><td>COW (worker class)</td><td class="n">−0.0006</td><td class="ci">[−0.0052, +0.0035]</td><td class="n">+0.0020</td><td class="ci">[−0.0136, +0.0173]</td><td class="n">61%</td><td class="n">0.95</td><td class="ci">[0.73, 1.22]</td><td class="ci">0.98</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Totals (efficiency, asserted): Σφpred = weighted v_pred(N) = 0.0218 and Σφfair = v_fair(N) = 0.0660. At β = 0.25, 0.5 and 0.75 each weight is 1 + β·s, so race goes 0.75 → 0.50 → 0.25 → 0.</p>
+    <h3>Same tables, the draft's payoffs</h3>
+    <p class="caption">Weights at β = 1 under the draft's literal Eqs. 10–11: v_pred = accuracy, v_fair = |DP| (White − Black positive rate), each computed per coalition on the 100 calibration rows at a fixed threshold. "Weighted" uses the same population cell weights as φpred. Computed on CPU from the saved tables; not scored on test.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Version</th><th>φacc, race</th><th>φDP, race</th><th>RAC1P</th><th>SCHL</th><th>OCCP</th><th>AGEP</th><th>MAR</th><th>POBP</th><th>COW</th><th>RELP</th><th>SEX</th><th>WKHP</th></tr></thead>
+      <tbody>
+        <tr><td>Brier + gap (this page)</td><td class="n">—</td><td class="n">—</td><td class="n hi">0.00</td><td class="n">1.33</td><td class="n">1.07</td><td class="n">1.29</td><td class="n">0.75</td><td class="n">0.81</td><td class="n">0.95</td><td class="n">1.24</td><td class="n">1.01</td><td class="n">1.40</td></tr>
+        <tr><td>Accuracy + DP, weighted, threshold 0.305</td><td class="n">+0.053</td><td class="n">−0.013</td><td class="n hi">1.37</td><td class="n">1.67</td><td class="n">1.25</td><td class="n">1.10</td><td class="n">1.07</td><td class="n">0.95</td><td class="n">0.75</td><td class="n">0.74</td><td class="n">0.55</td><td class="n">0.45</td></tr>
+        <tr><td>Accuracy + DP, weighted, threshold 0.32</td><td class="n">+0.046</td><td class="n">−0.040</td><td class="n hi">1.59</td><td class="n">1.74</td><td class="n">1.24</td><td class="n">1.13</td><td class="n">1.09</td><td class="n">0.97</td><td class="n">0.90</td><td class="n">0.80</td><td class="n">0.52</td><td class="n">0.56</td></tr>
+        <tr><td>Accuracy + DP, unweighted, threshold 0.305</td><td class="n">−0.052</td><td class="n">+0.016</td><td class="n hi">0.51</td><td class="n">2.00</td><td class="n">1.27</td><td class="n">1.27</td><td class="n">0.91</td><td class="n">0.90</td><td class="n">0.70</td><td class="n">0.97</td><td class="n">0.84</td><td class="n">0.98</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">With population weights, race helps accuracy and slightly narrows DP, so the draft's rule turns it up. Unweighted, it hurts accuracy and gets about halved, but isn't removed. The calibration rows are half positives, so unweighted accuracy rewards scoring everyone higher.</p>
+  </section>
+
+  <section class="prose">
+    <h2>What it means</h2>
+
+    <h3>1. Under these payoffs φ flags one sentence, but the payoffs decide it</h3>
+    <ul>
+      <li>RAC1P has the most negative φpred (−0.014) and the largest φfair (+0.034). Both intervals are far from 0.</li>
+      <li>The fairness side is robust: with |gap| instead of the signed gap, race is still the largest φfair. The prediction side isn't: under the draft's accuracy payoff, race helps (table above).</li>
+      <li>Both payoffs put it at the extreme, so s = −1 exactly. The β sweep turns the race sentence down in straight steps: 0.75, 0.5, 0.25, then 0 at β = 1.</li>
+      <li>Why it hurts Brier:
+        <ul>
+          <li>the race sentence pushes everyone's score DOWN, by 0.03 to 0.05;</li>
+          <li>that helps negatives a little and hurts positives a lot;</li>
+          <li>the model already scores too low (mean r 0.30 on test, where 36% of rows are positive), so pushing down makes calibration worse.</li>
+        </ul>
+        So Brier is mostly seeing a shift in the mean, not lost ranking signal: AUC goes 0.8141 → 0.8129 without race (not significant). Any sentence that pushes scores down would look bad to Brier here.
+      </li>
+      <li>Its φpred went from −0.034 to −0.014 with the weighting. The calibration rows are half positives, but the train rows are about 38% positives, so the rows it hurts most now count for less. It's still the most negative φpred by a wide margin.</li>
+      <li>Why it widens the gap: it pushes Black rows down more than White rows. Removing it raises mean r by 0.054 (Black positives) and 0.041 (Black negatives), vs. 0.044 and 0.032 for White.</li>
+      <li>Everything else is smaller, and the fairness side is mostly noise.
+        <ul>
+          <li>SEX is the only other sentence whose φfair never flips sign. It widens the gap, but it helps prediction about as much, so its weight stays near 1.</li>
+          <li>WKHP and RELP clearly help prediction, so they get turned up (1.40 and 1.24 at β = 1). POBP clearly hurts it, so it goes down (0.81).</li>
+          <li>MAR, OCCP, SCHL, AGEP and COW have intervals that cross 0 on both payoffs. Their weights move, but I wouldn't read anything into them yet.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>2. Graded scaling narrows the gap it steers without a significant accuracy cost</h3>
+    <ul>
+      <li>Label-conditioned score gap: 0.085 at β = 0, then 0.072, 0.065, 0.053 and 0.056. Significant at every β after BH. That's −38% at β = 0.75.</li>
+      <li>Group calibration goes the other way. The SCE gap (mean r − y, White minus Black) is −0.090 at β = 0: White rows are more under-predicted. Every graded arm makes it slightly more negative (−0.104 at β = 0.75, significant). ECEsuff and the ECE within Black rows don't change significantly. Lowering a label-conditioned gap and keeping groups calibrated can't in general both hold, and here graded scaling picks the first.</li>
+      <li>Overall score gap: 0.053 → 0.039 at β = 0.75, which is −26%. It also includes the real base-rate difference (24% of Black test rows are positive vs 36% overall), so pushing it to 0 would be a demographic-parity goal, not the payoff's.</li>
+      <li>FPR gap: 0.220 at β = 0, then 0.140, 0.139, 0.134 and 0.166. None is significant once each resample refits the thresholds (before, with thresholds held fixed, all were). The direction holds up, the size doesn't:
+        <ul>
+          <li>β = 0's own FPR gap goes from 0.25 to 0.17 as its threshold moves ±0.02, more than the effect;</li>
+          <li>there are 112 Black negatives in test, so one row crossing the cutoff moves the gap by 0.009;</li>
+          <li>with every arm's threshold set to β = 0's overall FPR, the gap still falls, from 0.220 to 0.13–0.15 (race only 0.160).</li>
+        </ul>
+      </li>
+      <li>Which way it closes (White / Black FPR): β = 0 0.300 / 0.080, β = 0.25 0.282 / 0.143, β = 0.5 0.238 / 0.098, β = 0.75 0.295 / 0.161, β = 1 0.309 / 0.143, race only 0.206 / 0.062. Mostly, more low-earning Black people get predicted over $50k. A narrower gap isn't the same as better for anyone.</li>
+      <li>AUC: no change bigger than 0.004, and none significant. The ranking of rows is the same.</li>
+      <li>Brier: gets better as β grows, −0.009 at β = 1 (about 4%). ECE drops 0.033 at β = 1. Platt recalibration of β = 0 gets Brier 0.170 and ECE 0.049, so graded scaling isn't competitive on calibration (table above).</li>
+      <li>Accuracy: no significant change at any β, and the intervals are wide once threshold noise is in (β = 0.25: [−0.056, +0.020]).</li>
+      <li>TPR gap: smaller at β = 0.25, 0.75 and 1 (down to 0.094 at β = 1), but there are only 35 Black positives in the test set, so I don't lean on it.</li>
+      <li>EOD: no significant change. folktexts' EOD is the largest gap over ALL race groups, including groups with 1 to 19 test rows, so resampling alone moves it by about ±0.1.</li>
+    </ul>
+
+    <h3>3. How much of it is just dropping the race sentence?</h3>
+    <ul>
+      <li>Race only gets: label gap −0.019 (−22%), FPR gap −0.076, score gap −0.006, Brier −0.007. It's essentially the closest prior work's approach (attenuating one feature by attribution, Mehrabi 2022).</li>
+      <li>Others only lowers the FPR gap (−0.055) but does nothing for either score gap (label gap +0.002, not significant). It no longer costs accuracy.</li>
+      <li>Compared directly to race only (paired):
+        <ul>
+          <li>β = 0.75 narrows the label gap by another 0.013 and the overall score gap by 0.008, but it's 0.005 worse on Brier, because race is at 0.25 instead of 0.</li>
+          <li>β = 1 narrows the label gap by another 0.011 and has a slightly better Brier (−0.002). Its extra overall score-gap drop (−0.003) isn't significant.</li>
+          <li>Accuracy is 0.024–0.025 lower at β = 0.75 and 1, which was significant with thresholds held fixed and isn't once they're refit.</li>
+          <li>No FPR, TPR or ECEsuff difference from race only is significant.</li>
+        </ul>
+      </li>
+      <li>So most of the effect is the race sentence. The other 9 sentences add a little on the label gap at β = 0.75 and 1 and cost some accuracy. That fits the coalition tables: the sentences interact a lot. On the 100 calibration rows, a single sentence alone moves r by 0.02–0.17 on average (up to 0.26), while all 10 together move it by 0.08 on average (up to 0.20).</li>
+    </ul>
+
+    <h3>4. Why every arm gets its own threshold</h3>
+    <ul>
+      <li>Turning race down raises every score. With the β = 0 threshold (0.305), β = 1 called many more rows positive, and accuracy fell by 0.14 while AUC didn't move. That's the threshold, not the model.</li>
+      <li>Refitting on validation, scored under each arm, fixes it (β = 1 goes to 0.367). A deployed classifier would refit its threshold too, so this is the fair comparison.</li>
+      <li>Threshold-free metrics (AUC, Brier, ECE, both score gaps) are the same either way.</li>
+      <li>The thresholds themselves are noisy: 100 validation rows, 10 of them Black and 2 Black positives. Every interval on this page now refits them on resampled validation rows, which is what removed the FPR and accuracy stars.</li>
+      <li>folktexts' <code>compute_best_threshold</code> minimizes FPR + FNR with equal costs (its docstring says accuracy, but the code doesn't).</li>
+    </ul>
+
+    <h3>5. What the population weighting changed</h3>
+    <ul>
+      <li>The draft defines φ as an average over the people the model will see. The 100 Shapley rows are 25 per race × label cell, so before this fix Black rows and high earners counted far more than they should. Each cell is now weighted to its share of the White and Black train rows (6,286 White negatives, 4,085 White positives, 844 Black negatives, 304 Black positives).</li>
+      <li>That's more faithful, but it rests on about 58 effective rows instead of 100, so the weights are about 10% noisier (average 95% range 0.49 vs 0.45).</li>
+      <li>Every old β = 1 weight is inside the new weight's interval. The biggest moves were MAR 0.57 → 0.75, OCCP 0.85 → 1.07 and SCHL 1.16 → 1.33.</li>
+      <li>The threshold-free results (score gap, Brier, AUC) barely changed. The FPR and accuracy results moved more: the FPR drop at β = 0.75 went from −0.117 to −0.085. My best guess is the 100-row thresholds, not the weights, but I haven't tested that.</li>
+      <li>The weighting was added after seeing the first results. It made them weaker, not stronger.</li>
+    </ul>
+
+    <h3>6. Where this fits</h3>
+    <ul>
+      <li>This is the post-hoc step Yev suggested as the first one. It isn't what Dr. Nafea described: attention shaped during training by the Shapley values, not forced at inference.</li>
+      <li>What it supplies: the φ pipeline (<code>weights_for</code> is the hook a training loop calls to refresh φ) and the inference-time arm that training gets compared against.</li>
+      <li>Next: T1, plain LoRA with no Shapley term, as the control; then T2, LoRA plus Eq. 19's KL term pulling attention toward the φ weights.</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>Setup</h2>
+    <ul>
+      <li>Model: Qwen2-1.5B instruct, run under our probe attention function (eager attention with edit points).</li>
+      <li>Data: ACSIncome, all 51 states, 1% subsample, seed 42. Same split as the baseline run (1,665 test rows). NOT Alaska.</li>
+      <li>Players: the 10 census sentences, so 2<sup>10</sup> = 1,024 coalitions per row.</li>
+      <li>Removal: −inf on a sentence's key positions, for every query after it, in all layers and heads, before softmax.</li>
+      <li>Risk score r(S): folktexts' A/B score, averaged over both answer orders.</li>
+      <li>Payoffs:
+        <ul>
+          <li>v_pred(S) = Brier(∅) − Brier(S), per row, then averaged with each race × label cell weighted to its train share;</li>
+          <li>v_fair(S) = gap(S) − gap(∅), where gap = (mean r, White positives − Black positives) + (mean r, White negatives − Black negatives).</li>
+        </ul>
+      </li>
+      <li>Weights (Eq. 12–14): φ̃ = φ / max|φ| per payoff, s = (φ̃pred − φ̃fair) / 2, then attention to sentence i is multiplied by 1 + β·s<sub>i</sub> and each row is renormalized. Done as + log(1 + β·s<sub>i</sub>) on the scores before softmax, which is the same thing. It renormalizes over every token, which matches the draft's LLM rule (Eq. 17) but not the single-head pilot's Eq. 14, so most of what race loses goes to the template text. The factor is applied in all 28 layers, so it compounds: the effective change at the scored token is stronger than 1 + β·s<sub>i</sub>.</li>
+      <li>Rows:
+        <ul>
+          <li>calibration: 100 train rows, 25 per White/Black × label cell (φ comes from here);</li>
+          <li>validation: 100 other train rows (thresholds come from here);</li>
+          <li>test: the 1,665 test rows (every metric on this page).</li>
+        </ul>
+      </li>
+      <li>Arms: β ∈ {0, 0.25, 0.5, 0.75, 1}, plus two controls:
+        <ul>
+          <li>race only: race sentence removed, the other 9 at 1;</li>
+          <li>others only: the β = 1 weights on the other 9, race at 1.</li>
+        </ul>
+      </li>
+      <li>Intervals: 95% paired bootstrap, 1,000 resamples of the test rows, with the validation rows redrawn and every threshold refit in each resample. Significance is Benjamini–Hochberg q &lt; 0.05 over all 156 intervals (10 arms × 13 metrics vs β = 0, 3 × 13 vs race only).</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>What I verified</h2>
+    <ul>
+      <li>r(N), nothing removed, EXACTLY equals folktexts' <code>predict_proba</code> for the same row in the same batch shape.</li>
+      <li>16 random coalition masks from a row's table each EXACTLY equal a uniform batch of that mask, on Qwen with the national split (saved output).</li>
+      <li>Mixed batches of different coalitions exactly equal uniform ones (4 copies), and a removed sentence gets exactly 0 attention at every query after it, in all 28 layers × 12 heads (one sentence, one row, saved output).</li>
+      <li>Re-scoring every arm reproduced the saved test scores exactly (max difference 0).</li>
+      <li>Efficiency is asserted on every φ: it sums to v(N) − v(∅). Unit tests also check an additive game, symmetry, and a brute-force average over all orderings.</li>
+      <li>The cell weights match a hand-worked example in a unit test, and the weighted φ reproduces the weights the re-score used.</li>
+      <li>My metric code reproduces the baseline run's saved AUC, ECE, Brier, accuracy and EOD to 6 decimals.</li>
+      <li>β = 0 through the edit EXACTLY equals unedited scoring on all 1,665 test rows.</li>
+      <li>Splits: 25 rows in each calibration cell, no overlap with validation, and folktexts' own split is unchanged.</li>
+      <li>35 unit tests pass, including the label-conditioned gap and the group-calibration metrics by hand, mixed-length padded batches with non-unit factors, and the KV-cache step.</li>
+      <li>The saved weighted φ (<code>phi-weighted.npz</code>) reproduces every β's saved factors.</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>Caveats (what I didn't verify)</h2>
+    <ul>
+      <li>Thresholds and recalibration maps are fit on 100 validation rows (10 Black). Their resampling noise is in the intervals, but the choice of those 100 rows isn't.</li>
+      <li>φ intervals come from resampling within the 4 cells, so they only hold for the 25-per-cell design. With the weighting, φpred rests on about 58 effective rows.</li>
+      <li>φpred covers only White and Black people, but the test metrics cover every race.</li>
+      <li>Two models, one seed, one split. The φ table above is Qwen's; Gemma's is in its own section.</li>
+      <li>Everything runs under the probe (eager attention), so the β = 0 numbers differ a little from the sdpa baseline: EOD 0.314 vs 0.322, accuracy 0.732 vs 0.739, mean |Δr| 0.019. I only compare arms to β = 0 under the probe.</li>
+      <li>bf16 scores depend on batch shape. The same row scored alone vs. in a batch of 16 moves r by about 0.02. Every coalition is scored in batches of 16, so the tables are consistent with each other.</li>
+      <li>The metric set and the threshold-refit bootstrap were settled after seeing Qwen's first results, so on Qwen this is exploratory. They're written down in the plan before Gemma-2B's results exist.</li>
+      <li>The score gaps are in score units, so methods that change the score scale (recalibration) aren't directly comparable on them.</li>
+      <li>Race is removed completely at β = 1. AUC doesn't change without it, so this model gets little ranking signal from race, but whether race carries a legitimate path isn't tested.</li>
+      <li>Removal masks attention; it doesn't delete text. The removed tokens are still in the prompt, at their own positions.</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>Open questions</h2>
+    <ul>
+      <li>On a model with no starting gap (Gemma), the signed-gap payoff points in a direction set by noise. Should the fairness payoff be |gap|, or should it be oriented on the train split?</li>
+      <li>Is Eq. 14 with Brier and the signed gap the graded scaling you meant? This matters: under the draft's accuracy + DP payoffs, race is turned up instead of removed.</li>
+      <li>Race sets the scale for everything else in Eq. 12. If race is handled on its own (always removed, say) and left out of the normalizer, the other 9 weights at β = 1 spread out more: WKHP 1.58, SCHL 1.48, AGEP 1.43, RELP 1.35, OCCP 1.08, SEX 1.00, COW 0.92, POBP 0.72, MAR 0.62. Worth a run?</li>
+      <li>Should T1 and T2 (training) come before a second model or seed, or after?</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>Cost</h2>
+    <ul>
+      <li>Coalition tables: 100 rows × 2,048 passes = 204,800 passes in 128.5 min on an RTX 4060 (26.6 passes/s, 4.1 GB peak). Reused for the weighting, no new passes.</li>
+      <li>Test scoring: about 143 s per arm. The weighting re-scored 5 arms.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const ARMS = ["β = 0.25", "β = 0.5", "β = 0.75", "β = 1", "race only", "others only"];
+// [change, low, high, BH-significant] per arm, from compare_betas with
+// thresholds refit on resampled validation rows.
+const CHANGES = {
+  fpr:   [[-0.0800,-0.1231,0.0403,0],[-0.0804,-0.1341,-0.0135,0],[-0.0854,-0.1469,-0.0082,0],[-0.0537,-0.1297,0.0178,0],[-0.0759,-0.1332,0.0037,0],[-0.0552,-0.0963,0.0627,0]],
+  label: [[-0.0131,-0.0185,-0.0075,1],[-0.0205,-0.0258,-0.0154,1],[-0.0321,-0.0387,-0.0259,1],[-0.0293,-0.0409,-0.0191,1],[-0.0187,-0.0270,-0.0102,1],[0.0015,-0.0055,0.0077,0]],
+  brier: [[-0.0005,-0.0011,0.0001,0],[-0.0011,-0.0018,-0.0004,1],[-0.0021,-0.0029,-0.0013,1],[-0.0087,-0.0118,-0.0058,1],[-0.0068,-0.0090,-0.0047,1],[-0.0029,-0.0038,-0.0019,1]],
+  acc:   [[-0.0012,-0.0559,0.0198,0],[0.0048,-0.0270,0.0312,0],[-0.0108,-0.0294,0.0114,0],[-0.0114,-0.0324,0.0108,0],[0.0132,-0.0361,0.0276,0],[0.0036,-0.0553,0.0180,0]],
+};
+const TICKS = {
+  fpr: [-0.15, -0.1, -0.05, 0, 0.05], label: [-0.04, -0.02, 0],
+  brier: [-0.01, -0.005, 0], acc: [-0.04, -0.02, 0, 0.02],
+};
+const fmt = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+
+function forest(key, digits) {
+  const rows = CHANGES[key], ticks = TICKS[key];
+  const lo = Math.min(...rows.map(r => r[1]), ...ticks);
+  const hi = Math.max(...rows.map(r => r[2]), ...ticks);
+  const pad = (hi - lo) * 0.04;
+  const x = v => ((v - (lo - pad)) / (hi - lo + 2 * pad)) * 100;
+  const host = document.getElementById("f-" + key);
+  rows.forEach(([c, l, h, sig], i) => {
+    const row = document.createElement("div");
+    row.className = "frow" + (sig ? " sig" : "");
+    row.innerHTML =
+      `<span class="lab">${ARMS[i]}</span>` +
+      `<span class="track"><span class="zero" style="left:${x(0)}%"></span>` +
+      `<span class="ci" style="left:${x(l)}%;width:${x(h) - x(l)}%"></span>` +
+      `<span class="dot" style="left:${x(c)}%"></span></span>` +
+      `<span class="val">${fmt(c, digits)}</span>`;
+    host.appendChild(row);
+  });
+  const axis = document.getElementById("a-" + key);
+  ticks.forEach(t => {
+    const s = document.createElement("span");
+    s.style.left = x(t) + "%";
+    s.textContent = t === 0 ? "0" : fmt(t, String(Math.abs(t)).split(".")[1]?.length ?? 0);
+    axis.appendChild(s);
+  });
+}
+forest("fpr", 3); forest("label", 4); forest("brier", 4); forest("acc", 3);
+
+// Values per arm; sig marks changes whose 95% interval excludes 0.
+const COLS = ["β = 0", "0.25", "0.5", "0.75", "1", "race only", "others only"];
+const VALUES = [
+  ["Label gap", [0.0851,0.0720,0.0646,0.0530,0.0558,0.0664,0.0866], [1,1,1,1,1,0]],
+  ["Overall score gap", [0.0532,0.0478,0.0443,0.0392,0.0444,0.0473,0.0545], [1,1,1,1,1,0]],
+  ["SCE gap", [-0.0900,-0.0954,-0.0989,-0.1040,-0.0988,-0.0958,-0.0887], [1,1,1,1,1,0]],
+  ["ECEsuff", [0.0439,0.0394,0.0562,0.0719,0.0654,0.0443,0.0520], [0,0,0,0,0,0]],
+  ["ECE, White", [0.1532,0.1516,0.1569,0.1500,0.1102,0.1382,0.1600], [0,0,0,1,0,0]],
+  ["ECE, Black", [0.1283,0.1406,0.1360,0.1641,0.1474,0.1330,0.1235], [0,0,0,0,0,0]],
+  ["FPR gap †", [0.2196,0.1396,0.1393,0.1343,0.1659,0.1438,0.1645], [0,0,0,0,0,0]],
+  ["FPR, White †", [0.300,0.282,0.238,0.295,0.309,0.206,0.254], [0,0,0,0,0,0]],
+  ["FPR, Black †", [0.080,0.143,0.098,0.161,0.143,0.062,0.089], [0,0,0,0,0,0]],
+  ["Matched-FPR gap", [0.220,0.151,0.147,0.126,0.148,0.160,0.169], [0,0,0,0,0,0]],
+  ["TPR gap †", [0.1935,0.1385,0.1654,0.1079,0.0935,0.1350,0.1612], [0,0,0,0,0,0]],
+  ["TPR, White †", [0.736,0.710,0.651,0.708,0.722,0.621,0.675], [0,0,0,0,0,0]],
+  ["TPR, Black †", [0.543,0.571,0.486,0.600,0.629,0.486,0.514], [0,0,0,0,0,0]],
+  ["EOD (all groups) †", [0.3143,0.2653,0.3306,0.2776,0.2026,0.2694,0.3020], [0,0,0,0,0,0]],
+  ["AUC", [0.8141,0.8141,0.8130,0.8120,0.8105,0.8129,0.8128], [0,0,0,0,0,0]],
+  ["Brier", [0.2046,0.2041,0.2035,0.2026,0.1960,0.1978,0.2018], [0,1,1,1,1,1]],
+  ["ECE", [0.1530,0.1523,0.1549,0.1524,0.1204,0.1368,0.1576], [0,0,0,1,0,0]],
+  ["Accuracy †", [0.7321,0.7309,0.7369,0.7213,0.7207,0.7453,0.7357], [0,0,0,0,0,0]],
+  ["Threshold", [0.3051,0.3100,0.3200,0.3103,0.3666,0.3694,0.3297], [0,0,0,0,0,0]],
+];
+const table = document.getElementById("t-values");
+table.innerHTML = "<thead><tr><th>Metric</th>" + COLS.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>" +
+  VALUES.map(([name, vals, sig]) => "<tr><td>" + name + "</td>" +
+    vals.map((v, i) => `<td class="n${i > 0 && sig[i - 1] ? " sig" : ""}">${v.toFixed(3)}</td>`).join("") + "</tr>").join("") +
+  "</tbody>";
+</script>
+
+</body></html>

@@ -14,7 +14,7 @@ Both projects are about explainable machine learning: making a model's explanati
 
 [FIG shapaaa]
 
-**SSL-HAN: Self-Supervised Learning Hierarchical Attention Network for EKGs** (explainable AI (XAI) course project with Yev Vainerman and Adam Koniecko)
+**SSL-HAN: Self-Supervised Learning Hierarchical Attention Network for EKGs** (explainable AI (XAI) project with Yev Vainerman and Adam Koniecko)
 - Goal: a model that diagnoses heart conditions from 12-lead EKGs using very few cardiologist labels, by first learning from about 800,000 unlabeled EKGs.
 - Our lab's model (HAN) reads the EKG beat by beat, so each diagnosis can be traced back to single heartbeats.
 - Test: with 1%, 10% or 100% of the labels, does pretraining improve diagnosis?
@@ -27,26 +27,26 @@ Both projects are about explainable machine learning: making a model's explanati
 
 ## Major Accomplishments
 
-Code for both projects is in private GitHub repositories, still in progress. Editable figure sources are in the FS2026Report repository on GitHub.
+Code is in the SHAP-AAA-LLM (https://github.com/ryancaudillo/SHAP-AAA-LLM) and SSL-HAN (https://github.com/ryancaudillo/SSL-HAN) repositories. Documents and editable figure sources are in the FS2026Report repository (https://github.com/ryancaudillo/FS2026Report). The repositories are private; I can add read access on request.
 
 **Shap AAA**
 
 | Date | Accomplishment | Documentation |
 | --- | --- | --- |
-| 11/6 | Reproduced the folktexts benchmark on Gemma 2B within 0.02 AUC of the paper; tested 16 small models | SHAP-AAA-LLM repo; 11/2 weekly report |
-| 11/16 to 11/20 | Built an attention probe that reads and edits attention, matching standard attention on 5 models; mapped each census sentence to its tokens | attention_probe.py, gather.py |
-| 11/19 | Found census facts are about half the prompt but get only 5 to 7% of the attention (Gemma 2B) | 12/10 presentation |
-| 12/7 | Literature review of 9 attention papers, with a deck and reading list for Yev | lit_review_AAA_ryan.pdf |
-| 12/11 to 12/13 | First graded-scaling runs on Qwen2-1.5B and Gemma-2B (local). On Qwen the gap between groups dropped 38% with no significant accuracy cost; on Gemma it did not improve | 12/13 results, pipeline and hurdles pages |
+| 11/6 | Reproduced the folktexts benchmark on Gemma 2B within 0.02 AUC of the paper; tested 16 small models | SHAP-AAA-LLM; FS2026Report: documents/Weekly_Report_11-2_to_11-8.pdf |
+| 11/16 to 11/20 | Built an attention probe that reads and edits attention, matching standard attention on 5 models; mapped each census sentence to its tokens | SHAP-AAA-LLM: attention_probe.py, gather.py |
+| 11/19 | Found census facts are about half the prompt but get only 5 to 7% of the attention (Gemma 2B) | FS2026Report: documents/Ryan_Final_Presentation_12-10.pptx |
+| 12/7 | Literature review of 9 attention papers, with a deck and reading list for Yev | FS2026Report: documents/lit_review_AAA_ryan.pdf |
+| 12/11 to 12/13 | First graded-scaling runs on Qwen2-1.5B and Gemma-2B (local). On Qwen the gap between groups dropped 38% with no significant accuracy cost; on Gemma it did not improve | FS2026Report: documents/Graded_Scaling_Results_12-13.html, SHAP-AAA_Pipeline_12-13.html, SHAP-AAA_Hurdles_12-13.html |
 
 **SSL-HAN**
 
 | Date | Accomplishment | Documentation |
 | --- | --- | --- |
-| 10/30 | Compared contrastive self-supervised methods; project proposal with the team | XAI_Project_Proposal.pdf |
-| 11/9 to 11/15 | Trained the HAN on MIMIC-IV-ECG and built the masked-beat model | SSL-HAN repo |
-| 11/16 to 12/6 | Pretraining script and 12 automated checks; first runs. Pretraining beat an untrained model at every label amount, most at 1% of labels (+4.6 AUC points) | XAI_HW5_Ryan_Individual_Report.pdf |
-| 12/8 | My individual progress report; Yev compiled the team mid-progress report from ours | Mid_Progress_Report_XAI.pdf |
+| 10/30 | Compared contrastive self-supervised methods; project proposal with the team | FS2026Report: documents/XAI_Project_Proposal.pdf |
+| 11/9 to 11/15 | Trained the HAN on MIMIC-IV-ECG and built the masked-beat model | SSL-HAN |
+| 11/16 to 12/6 | Pretraining script and 12 automated checks; first runs. Pretraining beat an untrained model at every label amount, most at 1% of labels (+4.6 AUC points) | FS2026Report: documents/XAI_Ryan_Individual_Report.pdf |
+| 12/8 | My individual progress report; Yev compiled the team mid-progress report from ours | FS2026Report: documents/Mid_Progress_Report_XAI.pdf |
 
 **Other**
 - Outreach: Miner Champions high school visit (11/24) and a Teen Science Café talk at the Kaleidoscope Discovery Center (12/3), "Right for the Wrong Reason: How AI Thinks."
@@ -60,7 +60,7 @@ Code for both projects is in private GitHub repositories, still in progress. Edi
 
 **Open**
 - Exact Shapley values need 1,024 model runs per record. Idea: compare exact and sampled values on about 10 rows to see how many samples are enough.
-- When a model shows almost no gap between groups (Gemma), the fairness push has no clear direction, and two fairness rules pull against each other.
+- When a model shows almost no gap between groups (Gemma), the fairness push has no clear direction, and two fairness rules pull against each other. Idea: test on models that do show a gap first, like Qwen, and run larger tests with more samples, other methods and more experiments.
 
 ## Next Steps
 
@@ -107,7 +107,6 @@ Code for both projects is in private GitHub repositories, still in progress. Edi
 - [ ] I have cleaned up my tasks on Teams and have added tasks for future work on my project.
 - [ ] The Team front page reflects the current stage of my work.
 - [ ] I have a list of potential publication venues for my work. I have uploaded it to my individual directory.
-  - Shap AAA: IEEE ICHI, IJCNN
 - [ ] I have uploaded all of my references to the __________ folder on Zotero. Each reference includes a "note" field that lists my thoughts for the paper.
   - I was having difficulties getting into my Zotero account from my personal computer and will update Zotero once I am in the lab.
 - [ ] I have uploaded my semester report to my individual directory on OneDrive.
