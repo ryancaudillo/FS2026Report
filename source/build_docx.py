@@ -12,19 +12,47 @@ names={s.name for s in doc.styles}
 BUL='List Bullet' if 'List Bullet' in names else 'List Paragraph'
 NUM='List Number' if 'List Number' in names else 'List Paragraph'
 TBL='Table Grid' if 'Table Grid' in names else None
+from docx.oxml import OxmlElement as _OE
+from docx.oxml.ns import qn as _qn
+from docx.opc.constants import RELATIONSHIP_TYPE as _RT
+_LINK=re.compile(r'\[([^\]]+)\]\((https?://[^)\s]+)\)|(https?://[^\s)]+)')
+def _link(p,text,url,size,bold):
+    rid=p.part.relate_to(url,_RT.HYPERLINK,is_external=True)
+    h=_OE('w:hyperlink'); h.set(_qn('r:id'),rid)
+    r=_OE('w:r'); rpr=_OE('w:rPr')
+    if bold: rpr.append(_OE('w:b'))
+    c=_OE('w:color'); c.set(_qn('w:val'),'0563C1'); rpr.append(c)
+    u=_OE('w:u'); u.set(_qn('w:val'),'single'); rpr.append(u)
+    if size:
+        sz=_OE('w:sz'); sz.set(_qn('w:val'),str(int(size*2))); rpr.append(sz)
+    r.append(rpr); t=_OE('w:t'); t.text=text; t.set(_qn('xml:space'),'preserve'); r.append(t); h.append(r); p._p.append(h)
 def runs(p,text,size=None,bold_all=False):
     for i,part in enumerate(re.split(r'\*\*(.+?)\*\*',text)):
         if not part: continue
-        r=p.add_run(part.replace('\\*','*')); r.bold = bold_all or (i%2==1)
-        if size: r.font.size=Pt(size)
+        bold = bold_all or (i%2==1); pos=0
+        for m in _LINK.finditer(part):
+            if m.start()>pos:
+                r=p.add_run(part[pos:m.start()].replace('\\*','*')); r.bold=bold
+                if size: r.font.size=Pt(size)
+            if m.group(3):
+                url=m.group(3); trail=''
+                while url[-1] in '.,;': trail=url[-1]+trail; url=url[:-1]
+                _link(p,url,url,size,bold)
+                if trail:
+                    r=p.add_run(trail); r.bold=bold
+                    if size: r.font.size=Pt(size)
+            else:
+                _link(p,m.group(1),m.group(2),size,bold)
+            pos=m.end()
+        if pos<len(part):
+            r=p.add_run(part[pos:].replace('\\*','*')); r.bold=bold
+            if size: r.font.size=Pt(size)
 def para(text,style=None,size=None,bold=False,align=None):
     p=doc.add_paragraph(style=style) if style else doc.add_paragraph()
     hl='[HIGHLIGHT' in text
     text=text.replace(' [HIGHLIGHT]','')
     runs(p,text,size,bold)
-    if hl:
-        from docx.enum.text import WD_COLOR_INDEX
-        for r in p.runs: r.font.highlight_color=WD_COLOR_INDEX.YELLOW
+
     if align: p.alignment=align
     return p
 from docx.oxml import parse_xml
@@ -53,8 +81,7 @@ def checkbox(text,checked):
     p._p.append(parse_xml('<w:sdt %s %s><w:sdtPr>%s<w:id w:val="%d"/><w14:checkbox><w14:checked w14:val="%d"/>'
       '<w14:checkedState w14:val="2612" w14:font="MS Gothic"/><w14:uncheckedState w14:val="2610" w14:font="MS Gothic"/></w14:checkbox></w:sdtPr>'
       '<w:sdtContent><w:r>%s<w:t>%s</w:t></w:r></w:sdtContent></w:sdt>' % (W,W14,font,_cbid[0],1 if checked else 0,font,mark)))
-    r=p.add_run('\t'+text)
-    if not checked and not text.startswith('I have documented all code'): r.font.highlight_color=WD_COLOR_INDEX.YELLOW
+    runs(p,'\t'+text)
     return p
 i=0; tbl=[]
 def flush():
@@ -98,11 +125,6 @@ def _mark(p):
     t=p.text
     if re.search(r'\[[^\]]+\]',t):
         for r in p.runs: r.font.highlight_color=WD_COLOR_INDEX.YELLOW
-for p in doc.paragraphs: _mark(p)
-for t in doc.tables:
-    for row in t.rows:
-        for c in row.cells:
-            for p in c.paragraphs: _mark(p)
 for sec in doc.sections:
     for f in (sec.footer, sec.first_page_footer, sec.even_page_footer):
         for p in f.paragraphs:
